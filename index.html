@@ -19,7 +19,7 @@ button{min-height:52px;border:0;border-radius:12px;padding:10px 20px;cursor:poin
 button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
 .main{background:var(--gold);color:var(--ink);width:100%;font-size:20px}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.row button{flex:1 1 140px}
+.row button{flex:1 1 140px}.row .main{width:auto}
 .bar{height:12px;border-radius:6px;background:#052a20;margin:0 0 18px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--gold)}
 .choice{display:block;width:100%;min-height:124px;margin:0;background:var(--paper);color:var(--ink);font-size:24px;line-height:1.25}
@@ -38,7 +38,7 @@ details{margin-top:24px;background:#052a20;border-radius:12px;padding:14px 16px}
 summary{cursor:pointer;font-weight:800;min-height:28px}
 .miss{display:block;width:100%;text-align:left;margin-top:8px;background:var(--red)}
 .miss.on{background:var(--gold);color:var(--ink)}
-#sheet,#toast,#album,#shout{z-index:3}
+#sheet,#toast,#shout{z-index:3}
 #shout{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:20px;background:var(--gold);color:var(--ink)}
 #shout[hidden]{display:none}
 #shout h2{font-size:clamp(72px,23vw,190px);margin:0}
@@ -50,13 +50,27 @@ h2{font-size:28px;margin:24px 0 8px}
 .people li{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;margin-bottom:6px;border-radius:12px;background:var(--deep)}
 .people b{white-space:pre-wrap;overflow-wrap:anywhere}.people span{flex:none}
 .people .placed{background:var(--gold);color:var(--ink)}
-#board button.pic{box-shadow:inset 0 -6px 0 var(--pine)}
+#board button.said{box-shadow:inset 0 -6px 0 var(--pine)}
+#board button.pic{padding:0;background:#052a20;border:3px solid var(--deep)}
+#board button.pic.win{border:4px solid var(--gold)}
+#board button.pic img{display:block;width:100%;height:100%;object-fit:cover;border-radius:5px}
+#board.list button.pic{display:flex;align-items:center;gap:14px;padding:6px;color:#fff}
+#board.list button.pic img{flex:none;width:84px;height:84px}
 #sheet{position:fixed;inset:auto 0 0;padding:16px 16px 22px;background:var(--ink);font-size:20px;box-shadow:0 -4px 0 var(--gold)}
 #sheet button{background:#5a1522}#sheet .main{background:var(--gold);width:auto}
 #toast{position:fixed;inset:12px 12px auto;padding:14px 18px;border-radius:12px;background:var(--gold);color:var(--ink);font-weight:800;font-size:20px;text-align:center}
-#album{position:fixed;inset:0;overflow-y:auto;padding:16px;background:var(--ink)}
-#album>div{max-width:640px;margin:auto}figure{margin:16px 0}img{display:block;max-width:100%;border-radius:12px}
-figcaption{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;font-size:20px}figcaption a{color:var(--gold);padding:8px}
+#view{position:fixed;inset:0;z-index:3;overflow-y:auto;padding:14px;background:#052a20;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+#view>*{width:100%;max-width:640px;margin:0}
+#view img{flex:1 1 200px;min-height:200px;object-fit:contain;border-radius:12px}
+#view h2{font-size:clamp(26px,7vw,40px)}
+#view .said{flex:1 1 auto;display:grid;place-content:center;padding:24px 18px;border-radius:12px;background:#fff;color:var(--ink);font-size:26px;line-height:1.35;overflow-wrap:anywhere}
+#view .none{background:none;color:#fff}
+#view p.under{font-size:20px;overflow-wrap:anywhere}
+#view .row{margin:0}
+#view a{display:grid;place-content:center;flex:1 1 140px;min-height:52px;color:var(--gold);font-weight:800}
+#sheet.write{inset:0 0 auto;box-shadow:0 4px 0 var(--gold)}
+textarea{display:block;width:100%;margin-top:10px;padding:14px;border:0;border-radius:12px;font:inherit;background:#fff;color:var(--ink);resize:vertical}
+textarea:focus-visible{outline:4px solid var(--gold)}
 [hidden]{display:none!important}
 .lights{display:block;width:100%;height:92px;flex:none}
 .scene{display:block;width:100%;height:clamp(230px,42.5vw,640px);flex:none;margin-top:10px}
@@ -73,17 +87,17 @@ figcaption{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;f
 <svg class="lights" aria-hidden="true"><defs><pattern id="str" width="320" height="92" patternUnits="userSpaceOnUse"><path d="M0 14Q80 74 160 14Q240 74 320 14" stroke="#0a1f18" stroke-width="3" fill="none"/><g class="glow"><circle cx="19.2" cy="35.7" r="11" fill="#ff4d5e" opacity=".28"/><ellipse cx="19.2" cy="35.7" rx="5" ry="7.5" fill="#ff4d5e"/></g><rect x="16.2" y="25.7" width="6" height="5" rx="1" fill="#0b2a20"/><g class="glow g2"><circle cx="49.6" cy="48.7" r="11" fill="#ffc93c" opacity=".28"/><ellipse cx="49.6" cy="48.7" rx="5" ry="7.5" fill="#ffc93c"/></g><rect x="46.6" y="38.7" width="6" height="5" rx="1" fill="#0b2a20"/><g class="glow g3"><circle cx="80.0" cy="53.0" r="11" fill="#5fd0ff" opacity=".28"/><ellipse cx="80.0" cy="53.0" rx="5" ry="7.5" fill="#5fd0ff"/></g><rect x="77.0" y="43.0" width="6" height="5" rx="1" fill="#0b2a20"/><g class="glow"><circle cx="110.4" cy="48.7" r="11" fill="#ffffff" opacity=".28"/><ellipse cx="110.4" cy="48.7" rx="5" ry="7.5" fill="#ffffff"/></g><rect x="107.4" y="38.7" width="6" height="5" rx="1" fill="#0b2a20"/><g class="glow g2"><circle cx="140.8" cy="35.7" r="11" fill="#ff9a3c" opacity=".28"/><ellipse cx="140.8" cy="35.7" rx="5" ry="7.5" fill="#ff9a3c"/></g><rect x="137.8" y="25.7" width="6" height="5" rx="1" fill="#0b2a20"/><g class="glow g3"><circle cx="179.2" cy="35.7" r="11" fill="#ff4d5e" opacity=".28"/><ellipse cx="179.2" cy="35.7" rx="5" ry="7.5" fill="#ff4d5e"/></g><rect x="176.2" y="25.7" width="6" height="5" rx="1" fill="#0b2a20"/><g class="glow"><circle cx="209.6" cy="48.7" r="11" fill="#ffc93c" opacity=".28"/><ellipse cx="209.6" cy="48.7" rx="5" ry="7.5" fill="#ffc93c"/></g><rect x="206.6" y="38.7" width="6" height="5" rx="1" fill="#0b2a20"/><g class="glow g2"><circle cx="240.0" cy="53.0" r="11" fill="#5fd0ff" opacity=".28"/><ellipse cx="240.0" cy="53.0" rx="5" ry="7.5" fill="#5fd0ff"/></g><rect x="237.0" y="43.0" width="6" height="5" rx="1" fill="#0b2a20"/><g class="glow g3"><circle cx="270.4" cy="48.7" r="11" fill="#ffffff" opacity=".28"/><ellipse cx="270.4" cy="48.7" rx="5" ry="7.5" fill="#ffffff"/></g><rect x="267.4" y="38.7" width="6" height="5" rx="1" fill="#0b2a20"/><g class="glow"><circle cx="300.8" cy="35.7" r="11" fill="#ff9a3c" opacity=".28"/><ellipse cx="300.8" cy="35.7" rx="5" ry="7.5" fill="#ff9a3c"/></g><rect x="297.8" y="25.7" width="6" height="5" rx="1" fill="#0b2a20"/><path d="M160 0V41" stroke="#e8d9a0" stroke-width="1.5"/><rect x="156.5" y="39" width="7" height="6" rx="1" fill="#ffc93c"/><circle cx="160" cy="58" r="14" fill="#d3203a"/><path d="M146 58q7.0 -5 14 0t14 0" stroke="#fff" stroke-width="2.5" fill="none"/><circle cx="155.1" cy="51.7" r="2.8000000000000003" fill="#fff" opacity=".8"/><path d="M0 0V32" stroke="#e8d9a0" stroke-width="1.5"/><rect x="-3.5" y="30" width="7" height="6" rx="1" fill="#ffc93c"/><circle cx="0" cy="46" r="11" fill="#ffc93c"/><path d="M-11 46q5.5 -5 11 0t11 0" stroke="#fff" stroke-width="2.5" fill="none"/><circle cx="-3.8499999999999996" cy="41.05" r="2.2" fill="#fff" opacity=".8"/><path d="M320 0V32" stroke="#e8d9a0" stroke-width="1.5"/><rect x="316.5" y="30" width="7" height="6" rx="1" fill="#ffc93c"/><circle cx="320" cy="46" r="11" fill="#ffc93c"/><path d="M309 46q5.5 -5 11 0t11 0" stroke="#fff" stroke-width="2.5" fill="none"/><circle cx="316.15" cy="41.05" r="2.2" fill="#fff" opacity=".8"/></pattern></defs><rect width="100%" height="92" fill="url(#str)"/></svg>
 <main id="app"></main>
 <svg class="scene" viewBox="0 0 800 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M-600 250Q-200 190 150 240T800 215T1400 240V340H-600Z" fill="#9cc9c0"/><rect x="122.35" y="258.0" width="15.299999999999999" height="22.1" fill="#5a3420"/><path d="M130 176.4Q148.4 232.8 182.7 263.1Q130 275.0 77.3 263.1Q111.6 232.8 130 176.4Z" fill="#0d5c3f"/><path d="M130 176.4Q111.6 232.8 77.3 263.1Q103.7 269.1 124.7 269.1Q123.7 228.4 130 176.4Z" fill="#15774f"/><path d="M84.7 258.9Q130 266.5 161.6 241.0" stroke="#ffe08a" stroke-width="2.0" fill="none"/><path d="M130 139.0Q144.4 192.0 171.1 220.6Q130 232.5 88.9 220.6Q115.6 192.0 130 139.0Z" fill="#0d5c3f"/><path d="M130 139.0Q115.6 192.0 88.9 220.6Q109.4 226.6 125.9 226.6Q125.1 188.0 130 139.0Z" fill="#15774f"/><path d="M94.6 216.4Q130 224.0 154.7 198.5" stroke="#ffe08a" stroke-width="2.0" fill="none"/><path d="M130 105.0Q139.6 151.4 157.4 176.4Q130 188.3 102.6 176.4Q120.4 151.4 130 105.0Z" fill="#0d5c3f"/><path d="M130 105.0Q120.4 151.4 102.6 176.4Q116.3 182.3 127.3 182.3Q126.7 147.8 130 105.0Z" fill="#15774f"/><path d="M106.4 172.1Q130 179.8 146.4 154.3" stroke="#ffe08a" stroke-width="2.0" fill="none"/><g class="glow g3"><circle cx="124.7" cy="156.0" r="7.9" fill="#5fd0ff" opacity=".3"/><circle cx="124.7" cy="156.0" r="3.7" fill="#5fd0ff"/></g><g class="glow"><circle cx="137.4" cy="156.0" r="7.9" fill="#ffffff" opacity=".3"/><circle cx="137.4" cy="156.0" r="3.7" fill="#ffffff"/></g><g class="glow g2"><circle cx="116.3" cy="173.0" r="7.9" fill="#ff9a3c" opacity=".3"/><circle cx="116.3" cy="173.0" r="3.7" fill="#ff9a3c"/></g><g class="glow g3"><circle cx="132.1" cy="173.0" r="7.9" fill="#ff4d5e" opacity=".3"/><circle cx="132.1" cy="173.0" r="3.7" fill="#ff4d5e"/></g><g class="glow"><circle cx="144.8" cy="173.0" r="7.9" fill="#ffc93c" opacity=".3"/><circle cx="144.8" cy="173.0" r="3.7" fill="#ffc93c"/></g><g class="glow g2"><circle cx="121.6" cy="195.1" r="7.9" fill="#5fd0ff" opacity=".3"/><circle cx="121.6" cy="195.1" r="3.7" fill="#5fd0ff"/></g><g class="glow g3"><circle cx="139.5" cy="195.1" r="7.9" fill="#ffffff" opacity=".3"/><circle cx="139.5" cy="195.1" r="3.7" fill="#ffffff"/></g><g class="glow"><circle cx="108.9" cy="213.8" r="7.9" fill="#ff9a3c" opacity=".3"/><circle cx="108.9" cy="213.8" r="3.7" fill="#ff9a3c"/></g><g class="glow g2"><circle cx="125.8" cy="213.8" r="7.9" fill="#ff4d5e" opacity=".3"/><circle cx="125.8" cy="213.8" r="3.7" fill="#ff4d5e"/></g><g class="glow g3"><circle cx="143.7" cy="213.8" r="7.9" fill="#ffc93c" opacity=".3"/><circle cx="143.7" cy="213.8" r="3.7" fill="#ffc93c"/></g><g class="glow"><circle cx="153.2" cy="213.8" r="7.9" fill="#5fd0ff" opacity=".3"/><circle cx="153.2" cy="213.8" r="3.7" fill="#5fd0ff"/></g><g class="glow g2"><circle cx="114.2" cy="237.6" r="7.9" fill="#ffffff" opacity=".3"/><circle cx="114.2" cy="237.6" r="3.7" fill="#ffffff"/></g><g class="glow g3"><circle cx="133.2" cy="237.6" r="7.9" fill="#ff9a3c" opacity=".3"/><circle cx="133.2" cy="237.6" r="3.7" fill="#ff9a3c"/></g><g class="glow"><circle cx="149.0" cy="237.6" r="7.9" fill="#ff4d5e" opacity=".3"/><circle cx="149.0" cy="237.6" r="3.7" fill="#ff4d5e"/></g><g class="glow g2"><circle cx="95.2" cy="256.3" r="7.9" fill="#ffc93c" opacity=".3"/><circle cx="95.2" cy="256.3" r="3.7" fill="#ffc93c"/></g><g class="glow g3"><circle cx="111.0" cy="256.3" r="7.9" fill="#5fd0ff" opacity=".3"/><circle cx="111.0" cy="256.3" r="3.7" fill="#5fd0ff"/></g><g class="glow"><circle cx="127.9" cy="256.3" r="7.9" fill="#ffffff" opacity=".3"/><circle cx="127.9" cy="256.3" r="3.7" fill="#ffffff"/></g><g class="glow g2"><circle cx="144.8" cy="256.3" r="7.9" fill="#ff9a3c" opacity=".3"/><circle cx="144.8" cy="256.3" r="3.7" fill="#ff9a3c"/></g><g class="glow g3"><circle cx="162.7" cy="256.3" r="7.9" fill="#ff4d5e" opacity=".3"/><circle cx="162.7" cy="256.3" r="3.7" fill="#ff4d5e"/></g><circle class="glow" cx="130" cy="105" r="22.1" fill="#ffc93c" opacity=".35"/><polygon points="130.0,92.2 133.2,100.6 142.1,101.1 135.2,106.7 137.5,115.3 130.0,110.4 122.5,115.3 124.8,106.7 117.9,101.1 126.8,100.6" fill="#ffc93c"/><rect x="663.675" y="253.5" width="16.65" height="24.05" fill="#5a3420"/><path d="M672 164.7Q692.1 226.0 729.4 259.1Q672 272.0 614.6 259.1Q651.9 226.0 672 164.7Z" fill="#0d5c3f"/><path d="M672 164.7Q651.9 226.0 614.6 259.1Q643.3 265.5 666.3 265.5Q665.1 221.3 672 164.7Z" fill="#15774f"/><path d="M622.7 254.4Q672 262.8 706.4 235.0" stroke="#ffe08a" stroke-width="2.2" fill="none"/><path d="M672 124.0Q687.7 181.7 716.7 212.8Q672 225.8 627.3 212.8Q656.3 181.7 672 124.0Z" fill="#0d5c3f"/><path d="M672 124.0Q656.3 181.7 627.3 212.8Q649.6 219.3 667.5 219.3Q666.6 177.3 672 124.0Z" fill="#15774f"/><path d="M633.5 208.2Q672 216.5 698.8 188.8" stroke="#ffe08a" stroke-width="2.2" fill="none"/><path d="M672 87.0Q682.4 137.5 701.8 164.7Q672 177.6 642.2 164.7Q661.6 137.5 672 87.0Z" fill="#0d5c3f"/><path d="M672 87.0Q661.6 137.5 642.2 164.7Q657.1 171.2 669.0 171.2Q668.4 133.6 672 87.0Z" fill="#15774f"/><path d="M646.4 160.1Q672 168.4 689.9 140.6" stroke="#ffe08a" stroke-width="2.2" fill="none"/><g class="glow g2"><circle cx="666.3" cy="142.5" r="8.5" fill="#ff9a3c" opacity=".3"/><circle cx="666.3" cy="142.5" r="4.1" fill="#ff9a3c"/></g><g class="glow g3"><circle cx="680.0" cy="142.5" r="8.5" fill="#ff4d5e" opacity=".3"/><circle cx="680.0" cy="142.5" r="4.1" fill="#ff4d5e"/></g><g class="glow"><circle cx="657.1" cy="161.0" r="8.5" fill="#ffc93c" opacity=".3"/><circle cx="657.1" cy="161.0" r="4.1" fill="#ffc93c"/></g><g class="glow g2"><circle cx="674.3" cy="161.0" r="8.5" fill="#5fd0ff" opacity=".3"/><circle cx="674.3" cy="161.0" r="4.1" fill="#5fd0ff"/></g><g class="glow g3"><circle cx="688.1" cy="161.0" r="8.5" fill="#ffffff" opacity=".3"/><circle cx="688.1" cy="161.0" r="4.1" fill="#ffffff"/></g><g class="glow"><circle cx="662.8" cy="185.1" r="8.5" fill="#ff9a3c" opacity=".3"/><circle cx="662.8" cy="185.1" r="4.1" fill="#ff9a3c"/></g><g class="glow g2"><circle cx="682.3" cy="185.1" r="8.5" fill="#ff4d5e" opacity=".3"/><circle cx="682.3" cy="185.1" r="4.1" fill="#ff4d5e"/></g><g class="glow g3"><circle cx="649.1" cy="205.4" r="8.5" fill="#ffc93c" opacity=".3"/><circle cx="649.1" cy="205.4" r="4.1" fill="#ffc93c"/></g><g class="glow"><circle cx="667.4" cy="205.4" r="8.5" fill="#5fd0ff" opacity=".3"/><circle cx="667.4" cy="205.4" r="4.1" fill="#5fd0ff"/></g><g class="glow g2"><circle cx="686.9" cy="205.4" r="8.5" fill="#ffffff" opacity=".3"/><circle cx="686.9" cy="205.4" r="4.1" fill="#ffffff"/></g><g class="glow g3"><circle cx="697.2" cy="205.4" r="8.5" fill="#ff9a3c" opacity=".3"/><circle cx="697.2" cy="205.4" r="4.1" fill="#ff9a3c"/></g><g class="glow"><circle cx="654.8" cy="231.3" r="8.5" fill="#ff4d5e" opacity=".3"/><circle cx="654.8" cy="231.3" r="4.1" fill="#ff4d5e"/></g><g class="glow g2"><circle cx="675.4" cy="231.3" r="8.5" fill="#ffc93c" opacity=".3"/><circle cx="675.4" cy="231.3" r="4.1" fill="#ffc93c"/></g><g class="glow g3"><circle cx="692.6" cy="231.3" r="8.5" fill="#5fd0ff" opacity=".3"/><circle cx="692.6" cy="231.3" r="4.1" fill="#5fd0ff"/></g><g class="glow"><circle cx="634.1" cy="251.7" r="8.5" fill="#ffffff" opacity=".3"/><circle cx="634.1" cy="251.7" r="4.1" fill="#ffffff"/></g><g class="glow g2"><circle cx="651.4" cy="251.7" r="8.5" fill="#ff9a3c" opacity=".3"/><circle cx="651.4" cy="251.7" r="4.1" fill="#ff9a3c"/></g><g class="glow g3"><circle cx="669.7" cy="251.7" r="8.5" fill="#ff4d5e" opacity=".3"/><circle cx="669.7" cy="251.7" r="4.1" fill="#ff4d5e"/></g><g class="glow"><circle cx="688.1" cy="251.7" r="8.5" fill="#ffc93c" opacity=".3"/><circle cx="688.1" cy="251.7" r="4.1" fill="#ffc93c"/></g><g class="glow g2"><circle cx="707.6" cy="251.7" r="8.5" fill="#5fd0ff" opacity=".3"/><circle cx="707.6" cy="251.7" r="4.1" fill="#5fd0ff"/></g><circle class="glow" cx="672" cy="87" r="24.1" fill="#ffc93c" opacity=".35"/><polygon points="672.0,73.1 675.5,82.2 685.2,82.7 677.6,88.8 680.2,98.2 672.0,92.9 663.8,98.2 666.4,88.8 658.8,82.7 668.5,82.2" fill="#ffc93c"/><path d="M-600 290Q0 240 400 278T1400 270V340H-600Z" fill="#dcefee"/><rect x="388.075" y="278.5" width="23.849999999999998" height="34.45" fill="#5a3420"/><path d="M400 151.3Q428.8 239.1 482.1 286.5Q400 305.0 317.9 286.5Q371.2 239.1 400 151.3Z" fill="#0a4d33"/><path d="M400 151.3Q371.2 239.1 317.9 286.5Q358.9 295.7 391.8 295.7Q390.1 232.4 400 151.3Z" fill="#127047"/><path d="M329.4 279.8Q400 291.8 449.3 252.0" stroke="#ffe08a" stroke-width="3.2" fill="none"/><path d="M400 93.0Q422.4 175.7 464.1 220.2Q400 238.8 335.9 220.2Q377.6 175.7 400 93.0Z" fill="#0a4d33"/><path d="M400 93.0Q377.6 175.7 335.9 220.2Q368.0 229.5 393.6 229.5Q392.3 169.3 400 93.0Z" fill="#127047"/><path d="M344.9 213.6Q400 225.5 438.4 185.8" stroke="#ffe08a" stroke-width="3.2" fill="none"/><path d="M400 40.0Q415.0 112.3 442.7 151.3Q400 169.9 357.3 151.3Q385.0 112.3 400 40.0Z" fill="#0a4d33"/><path d="M400 40.0Q385.0 112.3 357.3 151.3Q378.6 160.6 395.7 160.6Q394.9 106.8 400 40.0Z" fill="#127047"/><path d="M363.3 144.7Q400 156.6 425.6 116.9" stroke="#ffe08a" stroke-width="3.2" fill="none"/><g class="glow"><circle cx="391.8" cy="119.5" r="12.2" fill="#ff4d5e" opacity=".3"/><circle cx="391.8" cy="119.5" r="5.8" fill="#ff4d5e"/></g><g class="glow g2"><circle cx="411.5" cy="119.5" r="12.2" fill="#ffc93c" opacity=".3"/><circle cx="411.5" cy="119.5" r="5.8" fill="#ffc93c"/></g><g class="glow g3"><circle cx="378.6" cy="146.0" r="12.2" fill="#5fd0ff" opacity=".3"/><circle cx="378.6" cy="146.0" r="5.8" fill="#5fd0ff"/></g><g class="glow"><circle cx="403.3" cy="146.0" r="12.2" fill="#ffffff" opacity=".3"/><circle cx="403.3" cy="146.0" r="5.8" fill="#ffffff"/></g><g class="glow g2"><circle cx="423.0" cy="146.0" r="12.2" fill="#ff9a3c" opacity=".3"/><circle cx="423.0" cy="146.0" r="5.8" fill="#ff9a3c"/></g><g class="glow g3"><circle cx="386.9" cy="180.5" r="12.2" fill="#ff4d5e" opacity=".3"/><circle cx="386.9" cy="180.5" r="5.8" fill="#ff4d5e"/></g><g class="glow"><circle cx="414.8" cy="180.5" r="12.2" fill="#ffc93c" opacity=".3"/><circle cx="414.8" cy="180.5" r="5.8" fill="#ffc93c"/></g><g class="glow g2"><circle cx="367.1" cy="209.6" r="12.2" fill="#5fd0ff" opacity=".3"/><circle cx="367.1" cy="209.6" r="5.8" fill="#5fd0ff"/></g><g class="glow g3"><circle cx="393.4" cy="209.6" r="12.2" fill="#ffffff" opacity=".3"/><circle cx="393.4" cy="209.6" r="5.8" fill="#ffffff"/></g><g class="glow"><circle cx="421.4" cy="209.6" r="12.2" fill="#ff9a3c" opacity=".3"/><circle cx="421.4" cy="209.6" r="5.8" fill="#ff9a3c"/></g><g class="glow g2"><circle cx="436.1" cy="209.6" r="12.2" fill="#ff4d5e" opacity=".3"/><circle cx="436.1" cy="209.6" r="5.8" fill="#ff4d5e"/></g><g class="glow g3"><circle cx="375.4" cy="246.7" r="12.2" fill="#ffc93c" opacity=".3"/><circle cx="375.4" cy="246.7" r="5.8" fill="#ffc93c"/></g><g class="glow"><circle cx="404.9" cy="246.7" r="12.2" fill="#5fd0ff" opacity=".3"/><circle cx="404.9" cy="246.7" r="5.8" fill="#5fd0ff"/></g><g class="glow g2"><circle cx="429.6" cy="246.7" r="12.2" fill="#ffffff" opacity=".3"/><circle cx="429.6" cy="246.7" r="5.8" fill="#ffffff"/></g><g class="glow g3"><circle cx="345.8" cy="275.9" r="12.2" fill="#ff9a3c" opacity=".3"/><circle cx="345.8" cy="275.9" r="5.8" fill="#ff9a3c"/></g><g class="glow"><circle cx="370.4" cy="275.9" r="12.2" fill="#ff4d5e" opacity=".3"/><circle cx="370.4" cy="275.9" r="5.8" fill="#ff4d5e"/></g><g class="glow g2"><circle cx="396.7" cy="275.9" r="12.2" fill="#ffc93c" opacity=".3"/><circle cx="396.7" cy="275.9" r="5.8" fill="#ffc93c"/></g><g class="glow g3"><circle cx="423.0" cy="275.9" r="12.2" fill="#5fd0ff" opacity=".3"/><circle cx="423.0" cy="275.9" r="5.8" fill="#5fd0ff"/></g><g class="glow"><circle cx="450.9" cy="275.9" r="12.2" fill="#ffffff" opacity=".3"/><circle cx="450.9" cy="275.9" r="5.8" fill="#ffffff"/></g><circle class="glow" cx="400" cy="40" r="34.5" fill="#ffc93c" opacity=".35"/><polygon points="400.0,20.1 405.0,33.1 418.9,33.9 408.1,42.6 411.7,56.1 400.0,48.5 388.3,56.1 391.9,42.6 381.1,33.9 395.0,33.1" fill="#ffc93c"/><rect x="256.6" y="288.0" width="10.799999999999999" height="15.600000000000001" fill="#5a3420"/><path d="M262 230.4Q275.0 270.2 299.2 291.6Q262 300.0 224.8 291.6Q249.0 270.2 262 230.4Z" fill="#0f6a47"/><path d="M262 230.4Q249.0 270.2 224.8 291.6Q243.4 295.8 258.3 295.8Q257.5 267.1 262 230.4Z" fill="#188457"/><path d="M230.0 288.6Q262 294.0 284.3 276.0" stroke="#ffe08a" stroke-width="1.4" fill="none"/><path d="M262 204.0Q272.2 241.4 291.0 261.6Q262 270.0 233.0 261.6Q251.8 241.4 262 204.0Z" fill="#0f6a47"/><path d="M262 204.0Q251.8 241.4 233.0 261.6Q247.5 265.8 259.1 265.8Q258.5 238.6 262 204.0Z" fill="#188457"/><path d="M237.0 258.6Q262 264.0 279.4 246.0" stroke="#ffe08a" stroke-width="1.4" fill="none"/><path d="M262 180.0Q268.8 212.8 281.3 230.4Q262 238.8 242.7 230.4Q255.2 212.8 262 180.0Z" fill="#0f6a47"/><path d="M262 180.0Q255.2 212.8 242.7 230.4Q252.3 234.6 260.1 234.6Q259.7 210.2 262 180.0Z" fill="#188457"/><path d="M245.4 227.4Q262 232.8 273.6 214.8" stroke="#ffe08a" stroke-width="1.4" fill="none"/><g class="glow g2"><circle cx="258.3" cy="216.0" r="5.5" fill="#ffc93c" opacity=".3"/><circle cx="258.3" cy="216.0" r="2.6" fill="#ffc93c"/></g><g class="glow g3"><circle cx="267.2" cy="216.0" r="5.5" fill="#5fd0ff" opacity=".3"/><circle cx="267.2" cy="216.0" r="2.6" fill="#5fd0ff"/></g><g class="glow"><circle cx="252.3" cy="228.0" r="5.5" fill="#ffffff" opacity=".3"/><circle cx="252.3" cy="228.0" r="2.6" fill="#ffffff"/></g><g class="glow g2"><circle cx="263.5" cy="228.0" r="5.5" fill="#ff9a3c" opacity=".3"/><circle cx="263.5" cy="228.0" r="2.6" fill="#ff9a3c"/></g><g class="glow g3"><circle cx="272.4" cy="228.0" r="5.5" fill="#ff4d5e" opacity=".3"/><circle cx="272.4" cy="228.0" r="2.6" fill="#ff4d5e"/></g><g class="glow"><circle cx="256.0" cy="243.6" r="5.5" fill="#ffc93c" opacity=".3"/><circle cx="256.0" cy="243.6" r="2.6" fill="#ffc93c"/></g><g class="glow g2"><circle cx="268.7" cy="243.6" r="5.5" fill="#5fd0ff" opacity=".3"/><circle cx="268.7" cy="243.6" r="2.6" fill="#5fd0ff"/></g><g class="glow g3"><circle cx="247.1" cy="256.8" r="5.5" fill="#ffffff" opacity=".3"/><circle cx="247.1" cy="256.8" r="2.6" fill="#ffffff"/></g><g class="glow"><circle cx="259.0" cy="256.8" r="5.5" fill="#ff9a3c" opacity=".3"/><circle cx="259.0" cy="256.8" r="2.6" fill="#ff9a3c"/></g><g class="glow g2"><circle cx="271.7" cy="256.8" r="5.5" fill="#ff4d5e" opacity=".3"/><circle cx="271.7" cy="256.8" r="2.6" fill="#ff4d5e"/></g><g class="glow g3"><circle cx="278.4" cy="256.8" r="5.5" fill="#ffc93c" opacity=".3"/><circle cx="278.4" cy="256.8" r="2.6" fill="#ffc93c"/></g><g class="glow"><circle cx="250.8" cy="273.6" r="5.5" fill="#5fd0ff" opacity=".3"/><circle cx="250.8" cy="273.6" r="2.6" fill="#5fd0ff"/></g><g class="glow g2"><circle cx="264.2" cy="273.6" r="5.5" fill="#ffffff" opacity=".3"/><circle cx="264.2" cy="273.6" r="2.6" fill="#ffffff"/></g><g class="glow g3"><circle cx="275.4" cy="273.6" r="5.5" fill="#ff9a3c" opacity=".3"/><circle cx="275.4" cy="273.6" r="2.6" fill="#ff9a3c"/></g><g class="glow"><circle cx="237.4" cy="286.8" r="5.5" fill="#ff4d5e" opacity=".3"/><circle cx="237.4" cy="286.8" r="2.6" fill="#ff4d5e"/></g><g class="glow g2"><circle cx="248.6" cy="286.8" r="5.5" fill="#ffc93c" opacity=".3"/><circle cx="248.6" cy="286.8" r="2.6" fill="#ffc93c"/></g><g class="glow g3"><circle cx="260.5" cy="286.8" r="5.5" fill="#5fd0ff" opacity=".3"/><circle cx="260.5" cy="286.8" r="2.6" fill="#5fd0ff"/></g><g class="glow"><circle cx="272.4" cy="286.8" r="5.5" fill="#ffffff" opacity=".3"/><circle cx="272.4" cy="286.8" r="2.6" fill="#ffffff"/></g><g class="glow g2"><circle cx="285.1" cy="286.8" r="5.5" fill="#ff9a3c" opacity=".3"/><circle cx="285.1" cy="286.8" r="2.6" fill="#ff9a3c"/></g><circle class="glow" cx="262" cy="180" r="15.6" fill="#ffc93c" opacity=".35"/><polygon points="262.0,171.0 264.3,176.9 270.6,177.2 265.7,181.2 267.3,187.3 262.0,183.8 256.7,187.3 258.3,181.2 253.4,177.2 259.7,176.9" fill="#ffc93c"/><rect x="538.925" y="288.5" width="12.15" height="17.55" fill="#5a3420"/><path d="M545 223.7Q559.6 268.5 586.9 292.6Q545 302.0 503.1 292.6Q530.4 268.5 545 223.7Z" fill="#0f6a47"/><path d="M545 223.7Q530.4 268.5 503.1 292.6Q524.1 297.3 540.8 297.3Q540.0 265.0 545 223.7Z" fill="#188457"/><path d="M509.0 289.2Q545 295.2 570.1 275.0" stroke="#ffe08a" stroke-width="1.6" fill="none"/><path d="M545 194.0Q556.4 236.1 577.6 258.8Q545 268.2 512.4 258.8Q533.6 236.1 545 194.0Z" fill="#0f6a47"/><path d="M545 194.0Q533.6 236.1 512.4 258.8Q528.7 263.5 541.7 263.5Q541.1 232.9 545 194.0Z" fill="#188457"/><path d="M516.9 255.4Q545 261.5 564.6 241.2" stroke="#ffe08a" stroke-width="1.6" fill="none"/><path d="M545 167.0Q552.6 203.9 566.8 223.7Q545 233.1 523.2 223.7Q537.4 203.9 545 167.0Z" fill="#0f6a47"/><path d="M545 167.0Q537.4 203.9 523.2 223.7Q534.1 228.4 542.8 228.4Q542.4 201.0 545 167.0Z" fill="#188457"/><path d="M526.3 220.3Q545 226.4 558.1 206.1" stroke="#ffe08a" stroke-width="1.6" fill="none"/><g class="glow"><circle cx="540.8" cy="207.5" r="6.2" fill="#ffffff" opacity=".3"/><circle cx="540.8" cy="207.5" r="3.0" fill="#ffffff"/></g><g class="glow g2"><circle cx="550.9" cy="207.5" r="6.2" fill="#ff9a3c" opacity=".3"/><circle cx="550.9" cy="207.5" r="3.0" fill="#ff9a3c"/></g><g class="glow g3"><circle cx="534.1" cy="221.0" r="6.2" fill="#ff4d5e" opacity=".3"/><circle cx="534.1" cy="221.0" r="3.0" fill="#ff4d5e"/></g><g class="glow"><circle cx="546.7" cy="221.0" r="6.2" fill="#ffc93c" opacity=".3"/><circle cx="546.7" cy="221.0" r="3.0" fill="#ffc93c"/></g><g class="glow g2"><circle cx="556.7" cy="221.0" r="6.2" fill="#5fd0ff" opacity=".3"/><circle cx="556.7" cy="221.0" r="3.0" fill="#5fd0ff"/></g><g class="glow g3"><circle cx="538.3" cy="238.6" r="6.2" fill="#ffffff" opacity=".3"/><circle cx="538.3" cy="238.6" r="3.0" fill="#ffffff"/></g><g class="glow"><circle cx="552.5" cy="238.6" r="6.2" fill="#ff9a3c" opacity=".3"/><circle cx="552.5" cy="238.6" r="3.0" fill="#ff9a3c"/></g><g class="glow g2"><circle cx="528.3" cy="253.4" r="6.2" fill="#ff4d5e" opacity=".3"/><circle cx="528.3" cy="253.4" r="3.0" fill="#ff4d5e"/></g><g class="glow g3"><circle cx="541.7" cy="253.4" r="6.2" fill="#ffc93c" opacity=".3"/><circle cx="541.7" cy="253.4" r="3.0" fill="#ffc93c"/></g><g class="glow"><circle cx="555.9" cy="253.4" r="6.2" fill="#5fd0ff" opacity=".3"/><circle cx="555.9" cy="253.4" r="3.0" fill="#5fd0ff"/></g><g class="glow g2"><circle cx="563.4" cy="253.4" r="6.2" fill="#ffffff" opacity=".3"/><circle cx="563.4" cy="253.4" r="3.0" fill="#ffffff"/></g><g class="glow g3"><circle cx="532.4" cy="272.3" r="6.2" fill="#ff9a3c" opacity=".3"/><circle cx="532.4" cy="272.3" r="3.0" fill="#ff9a3c"/></g><g class="glow"><circle cx="547.5" cy="272.3" r="6.2" fill="#ff4d5e" opacity=".3"/><circle cx="547.5" cy="272.3" r="3.0" fill="#ff4d5e"/></g><g class="glow g2"><circle cx="560.1" cy="272.3" r="6.2" fill="#ffc93c" opacity=".3"/><circle cx="560.1" cy="272.3" r="3.0" fill="#ffc93c"/></g><g class="glow g3"><circle cx="517.4" cy="287.1" r="6.2" fill="#5fd0ff" opacity=".3"/><circle cx="517.4" cy="287.1" r="3.0" fill="#5fd0ff"/></g><g class="glow"><circle cx="529.9" cy="287.1" r="6.2" fill="#ffffff" opacity=".3"/><circle cx="529.9" cy="287.1" r="3.0" fill="#ffffff"/></g><g class="glow g2"><circle cx="543.3" cy="287.1" r="6.2" fill="#ff9a3c" opacity=".3"/><circle cx="543.3" cy="287.1" r="3.0" fill="#ff9a3c"/></g><g class="glow g3"><circle cx="556.7" cy="287.1" r="6.2" fill="#ff4d5e" opacity=".3"/><circle cx="556.7" cy="287.1" r="3.0" fill="#ff4d5e"/></g><g class="glow"><circle cx="570.9" cy="287.1" r="6.2" fill="#ffc93c" opacity=".3"/><circle cx="570.9" cy="287.1" r="3.0" fill="#ffc93c"/></g><circle class="glow" cx="545" cy="167" r="17.6" fill="#ffc93c" opacity=".35"/><polygon points="545.0,156.9 547.5,163.5 554.6,163.9 549.1,168.3 551.0,175.2 545.0,171.3 539.0,175.2 540.9,168.3 535.4,163.9 542.5,163.5" fill="#ffc93c"/><path d="M-600 318Q100 285 420 306T1400 300V340H-600Z" fill="#fff"/><rect x="322" y="290" width="34" height="28" rx="2" fill="#d3203a"/><rect x="336.3" y="290" width="5.4" height="28" fill="#ffc93c"/><path d="M339.0 290q-13.6 -11.9 -3.4 -10.9T339.0 290q13.6 -11.9 3.4 -10.9T339.0 290" fill="#ffc93c"/><rect x="452" y="286" width="40" height="32" rx="2" fill="#ffc93c"/><rect x="468.8" y="286" width="6.4" height="32" fill="#b8182f"/><path d="M472.0 286q-16.0 -14.0 -4.0 -12.8T472.0 286q16.0 -14.0 4.0 -12.8T472.0 286" fill="#b8182f"/><rect x="488" y="298" width="24" height="20" rx="2" fill="#fff"/><rect x="498.1" y="298" width="3.8" height="20" fill="#d3203a"/><path d="M500.0 298q-9.6 -8.4 -2.4 -7.7T500.0 298q9.6 -8.4 2.4 -7.7T500.0 298" fill="#d3203a"/></svg>
-<div id="shout" role="dialog" aria-modal="true" aria-labelledby="yell" hidden><h2 id="yell">Bingo!</h2><p id="why"></p><div class="row"><button id="seePhotos">Show my photos</button><button id="keep">Keep playing</button></div></div>
+<div id="shout" role="dialog" aria-modal="true" aria-labelledby="yell" hidden><h2 id="yell">Bingo!</h2><p id="why"></p><div class="row"><button id="prove">Show the evidence</button><button id="keep">Keep playing</button></div></div>
+<div id="view" role="dialog" aria-modal="true" aria-label="Evidence" hidden></div>
 <div id="sheet" hidden></div>
-<div id="album" role="dialog" aria-label="My photos" hidden><div><button id="shut">Close album</button><div id="shots"></div></div></div>
 <div id="toast" role="status" hidden></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 <script src="mqtt.min.js"></script>
 <script>
 {
 // Edit these lists to change the squares. Keep each one short so it fits.
-const EASY=["Someone says “eat more”", "Someone goes to the bathroom", "Someone serves others first", "Someone goes for seconds", "Someone says “I'm so full”", "Someone checks their phone", "Someone takes a food photo", "Someone compliments the food", "Someone asks for a recipe", "Someone asks about school", "Someone asks about work", "Someone brings up the weather", "Someone refills a drink", "Someone says “back in my day”", "Someone tells an old story", "Someone hovers in the kitchen", "Someone laughs way too loud", "Someone asks for the Wi-Fi", "Someone looks for a charger", "Someone says “Merry Christmas”", "Someone asks “is there more?”", "Someone gets up for napkins", "Someone asks where the trash is", "Someone takes a selfie", "Someone says “just a little bit”", "Someone offers you a drink", "Someone talks with a full mouth", "Someone eats standing up", "Someone asks what time it is", "Someone says “long time no see”", "Someone reheats some food", "Someone steals a bite off a plate", "Someone opens the fridge to look", "Someone asks about college plans", "Someone talks about a TV show", "Someone recommends a movie", "Someone talks about sports", "Someone talks about a trip", "Someone asks “who made this?”", "Someone says “no phones”", "Someone calls for everyone to eat", "Someone asks for a spoon or fork", "Someone moves chairs around", "Someone says “you look great”", "Someone sneezes", "Someone talks about sleep", "Someone asks “what's in this?”", "Someone says “I shouldn't, but…”", "Someone picks at dessert early", "Someone says “remember when…”", "Someone wears red and green", "“You've gotten so tall”", "The doorbell rings", "Two people hug hello"];
-const MID=["Someone talks politics", "Someone spills something", "Someone starts doing dishes", "Someone brings up traffic", "Someone brings up gas prices", "Someone yawns", "Someone turns up the music", "Someone says it's too cold", "Someone says it's too hot", "Someone tells a dad joke", "Someone sings along", "Someone mispronounces slang", "Someone asks who's dating", "Someone tries to go home", "Someone packs leftovers", "Someone loses their phone", "Someone shows a video", "Someone talks about their health", "Someone brags about their kid", "Someone talks about house prices", "Someone gives driving directions", "Someone takes a work call", "Someone says “kids these days”", "Someone talks about AI", "Someone asks for tech help", "Someone argues about a fact", "Someone Googles to settle a debate", "Someone changes the song", "Someone gets shushed", "Someone gives career advice", "Someone talks about retirement", "Someone mentions the gym", "Someone says “diet starts tomorrow”", "Someone turns down more food, fails", "Someone loosens their belt", "Someone wears a Santa hat", "Someone burns their tongue", "Someone talks about crypto or stocks", "Someone complains about prices", "Someone gossips", "Someone interrupts a story", "Someone corrects someone's story", "Someone asks “whose cup is this?”", "Someone holds their phone too close", "Someone zooms in on a photo", "Someone scrolls at the table", "Someone says “we should do this more”", "Group photo gets retaken", "Two people fight over dishes", "Goodbye takes 10+ minutes", "A photo has a finger in it", "All the parents in one room", "All the kids in one room", "Three people talk at once"];
+const EASY=["Someone says “eat more”", "Someone goes to the bathroom", "Someone serves others first", "Someone goes for seconds", "Someone says “I'm so full”", "Someone checks their phone", "Someone takes a food photo", "Someone compliments the food", "Someone asks for a recipe", "Someone asks about school", "Someone asks about work", "Someone brings up the weather", "Someone refills a drink", "Someone says “back in my day”", "Someone tells an old story", "Someone hovers in the kitchen", "Someone laughs way too loud", "Someone asks for the Wi-Fi", "Someone looks for a charger", "Someone yells Merry Christmas", "Someone asks “is there more?”", "Someone gets up for napkins", "Someone asks where the trash is", "Someone takes a selfie", "Someone says “just a little bit”", "Someone offers you a drink", "Someone talks with a full mouth", "Someone eats standing up", "Someone asks what time it is", "Someone says “long time no see”", "Someone reheats some food", "Someone steals a bite off a plate", "Someone opens the fridge to look", "Someone asks about college plans", "Someone talks about a TV show", "Someone recommends a movie", "Someone talks about sports", "Someone talks about a trip", "Someone asks “who made this?”", "Someone says “no phones”", "Someone calls for everyone to eat", "Someone asks for a spoon or fork", "Someone moves chairs around", "Someone says “you look great”", "Someone sneezes", "Someone talks about sleep", "Someone asks “what's in this?”", "Someone says “I shouldn't, but…”", "Someone picks at dessert early", "Someone says “remember when…”", "Someone wears red and green", "“You've gotten so tall”", "The doorbell rings", "Two people hug hello"];
+const MID=["Someone talks politics", "Someone spills something", "Someone starts doing dishes", "Someone brings up traffic", "Someone brings up gas prices", "Someone yawns", "Someone turns up the music", "Someone says it's too cold", "Someone says it's too hot", "Someone tells a dad joke", "Someone sings along", "Someone mispronounces slang", "Someone asks who's dating", "Someone tries to go home", "Someone packs leftovers", "Someone loses their phone", "Someone shows a video", "Someone talks about their health", "Someone brags about their kid", "Someone talks about house prices", "Someone gives driving directions", "Someone takes a work call", "Someone says “kids these days”", "Someone talks about AI", "Someone asks for tech help", "Someone argues about a fact", "Someone Googles to settle a debate", "Someone changes the song", "Someone gets shushed", "Someone gives career advice", "Someone talks about retirement", "Someone mentions the gym", "Someone says “diet starts tomorrow”", "Someone turns down more food, fails", "Someone loosens their belt", "Someone wears a Santa hat", "Someone burns their tongue", "Someone talks about crypto or stocks", "Someone complains about prices", "Someone gossips", "Someone interrupts a story", "Someone corrects a story", "Someone asks “whose cup is this?”", "Someone holds their phone too close", "Someone zooms in on a photo", "Someone scrolls at the table", "Someone says “we should do this more”", "Group photo gets retaken", "Two people fight over dishes", "Goodbye takes 10+ minutes", "A photo has a finger in it", "All the parents in one room", "All the kids in one room", "Three people talk at once"];
 const RARE=["Someone falls asleep", "Someone drops food", "Someone dances", "Someone breaks something", "Someone video calls family", "Someone gets called the wrong name", "Someone snorts laughing", "Someone hides from chores", "Someone wins an argument", "Someone admits they were wrong", "Someone cries laughing", "Someone does an impression", "Someone re-gifts a present", "Someone trips on something", "Someone walks into a door", "Someone wears the same outfit", "Someone gets food on their shirt", "Someone says a Gen Z word right", "Someone does a TikTok dance", "Someone plays an instrument", "Someone does a magic trick", "Someone starts a card game", "Someone forgets why they came in", "Someone locks themselves out", "Someone double dips", "Someone leaves, then comes back", "Someone gives a toast", "Someone sings a whole carol", "Someone sits on something", "Someone sets off an alarm", "Someone tells an embarrassing story", "Someone spoils a show or movie", "Someone asks what “rizz” means", "Someone wears sunglasses inside", "Someone sends a text to the wrong chat", "Same story told twice", "Phone rings on full volume", "A baby photo comes out", "The whole room goes silent", "The lights go out", "Two people say it in unison", "A dish gets fully finished"];
 const KEY="party-bingo-1",app=document.getElementById("app"),shout=document.getElementById("shout"),$=i=>document.getElementById(i);
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -180,41 +194,96 @@ function liveNode(){
 function live(){$("live")?.replaceWith(liveNode())}
 function toast(t){$("toast").textContent=t;$("toast").hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$("toast").hidden=true},5000)}
 
-// ---- Photos stay in this browser. They are never sent anywhere.
+// ---- Proof: photos and notes stay in this browser. They are never sent anywhere.
+let pics={},snapAt=-1,seen=null,owed=-1;
 const store=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open("party-bingo",1);o.onupgradeneeded=()=>o.result.createObjectStore("photos");o.onerror=()=>no(o.error);
   o.onsuccess=()=>{const tx=o.result.transaction("photos",mode),r=fn(tx.objectStore("photos"));tx.oncomplete=()=>{o.result.close();ok(r.result)};tx.onerror=tx.onabort=()=>{o.result.close();no(tx.error)}}});
-const dropPhotos=()=>store("readwrite",d=>d.clear()).catch(()=>{});
+const dropPhotos=()=>{pics={};return store("readwrite",d=>d.clear()).catch(()=>{})};
+const proof=i=>s.photos?.[i]||s.notes?.[i];
 const canSnap=i=>!/bathroom|toilet|restroom/i.test(s.cells[i]);
+const shrink=async(src,max,q)=>{
+  const im=new Image();im.src=src;await im.decode();
+  const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=el("canvas",{width:Math.round(im.naturalWidth*k),height:Math.round(im.naturalHeight*k)});
+  c.getContext("2d").drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/jpeg",q);
+};
+const snap=i=>{snapAt=i;$("cam").click()};
 $("cam").onchange=async e=>{
-  const f=e.target.files[0],i=sheetAt;e.target.value="";if(!f||i<0)return;
+  const f=e.target.files[0],i=snapAt;e.target.value="";if(!f||i<0)return;
   const url=URL.createObjectURL(f);
   try{
-    const im=new Image();im.src=url;await im.decode();
-    const k=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),c=el("canvas",{width:im.naturalWidth*k,height:im.naturalHeight*k});
-    c.getContext("2d").drawImage(im,0,0,c.width,c.height);
-    await store("readwrite",d=>d.put(c.toDataURL("image/jpeg",.82),i));
-    s.photos={...s.photos,[i]:1};closeSheet();go();toast("Photo saved to your album");
+    const big=await shrink(url,1400,.82),small=await shrink(big,260,.75);
+    await store("readwrite",d=>{d.put(small,"t"+i);return d.put(big,i)});
+    pics[i]=small;s.photos={...s.photos,[i]:1};closeSheet();go();if(seen)show();toast("Photo added to your card");
   }catch(err){toast("That photo didn't save. Try again.")}
   URL.revokeObjectURL(url);
 };
-async function album(){
-  const list=$("shots");list.replaceChildren();$("album").hidden=false;shout.hidden=true;$("shut").focus();
+// Small copies fill the squares. Photos taken before this version get theirs made here.
+async function loadPics(){
   for(const i of Object.keys(s.photos||{}).map(Number)){
-    let src;try{src=await store("readonly",d=>d.get(i))}catch(e){}
-    if(src)list.append(el("figure",{},el("img",{src,alt:s.cells[i]}),el("figcaption",{},el("b",{textContent:s.cells[i]}),el("a",{href:src,download:`bingo-${i+1}.jpg`,textContent:"Save"}))));
+    try{
+      let t=await store("readonly",d=>d.get("t"+i));
+      if(!t){const b=await store("readonly",d=>d.get(i));if(!b)continue;t=await shrink(b,260,.75);await store("readwrite",d=>d.put(t,"t"+i))}
+      if(s.photos?.[i])pics[i]=t;
+    }catch(e){}
   }
-  if(!list.children.length)list.append(p("No photos yet. Tap a square, then Add photo."));
+  if(s.step==="play"&&!joining&&Object.keys(pics).length)draw();
 }
-function openSheet(i,fresh){
-  sheetAt=i;const has=s.photos?.[i],acts=row();
-  if(canSnap(i))acts.append(btn(has?"Retake photo":"Add photo",()=>$("cam").click(),"main"));
-  if(!fresh)acts.append(btn(has?"Unmark and delete photo":"Unmark",()=>{
-    if(has){store("readwrite",d=>d.delete(i)).catch(()=>{});delete s.photos[i]}
-    closeSheet();mark(i,false)}));
-  acts.append(btn(fresh?"No photo":"Close",closeSheet));
-  $("sheet").replaceChildren(el("b",{textContent:(fresh?"Got it: ":"")+s.cells[i]}),acts);$("sheet").hidden=false;
+function openSheet(i){
+  sheetAt=i;$("sheet").className="";
+  const acts=row();
+  if(canSnap(i))acts.append(btn("Add photo",()=>snap(i),"main"));
+  acts.append(btn("Write what happened",()=>write(i),canSnap(i)?"":"main"),btn("Skip",closeSheet));
+  $("sheet").replaceChildren(el("b",{textContent:"Got it: "+s.cells[i]}),acts);$("sheet").hidden=false;
+}
+function write(i){
+  sheetAt=i;$("sheet").className="write";
+  const t=el("textarea",{id:"note",rows:3,maxLength:200,value:s.notes?.[i]||"",placeholder:"Who did it, and what happened?"});t.setAttribute("aria-label","What happened");
+  $("sheet").replaceChildren(el("b",{textContent:s.cells[i]}),t,row(btn("Save",()=>{
+    s.notes={...s.notes};const v=t.value.trim();if(v)s.notes[i]=v;else delete s.notes[i];
+    closeSheet();go();if(seen)show();
+  },"main"),btn("Cancel",closeSheet)));
+  $("sheet").hidden=false;t.focus();
 }
 function closeSheet(){sheetAt=-1;$("sheet").hidden=true}
+// The pop-up. One square when tapped, or a walk through the winning squares.
+function view(list,walk){seen={list,walk,at:0};shout.hidden=true;$("toast").hidden=true;closeSheet();show()}
+function closeView(){seen=null;$("view").hidden=true;$("view").replaceChildren()}
+async function show(){
+  const me=seen,{list,walk,at}=me,i=list[at],note=s.notes?.[i];let src;
+  if(s.photos?.[i])try{src=await store("readonly",d=>d.get(i))}catch(e){}
+  if(seen!==me||me.at!==at)return;
+  const v=$("view"),out=[];
+  if(walk)out.push(el("p",{textContent:`Evidence ${at+1} of ${list.length}`}));
+  out.push(el("h2",{textContent:s.cells[i]}));
+  if(src)out.push(el("img",{src,alt:"Photo for: "+s.cells[i]}));
+  if(note)out.push(el("p",{className:src?"under":"said",textContent:note}));
+  if(!src&&!note)out.push(el("p",{className:"said none",textContent:"No photo, trust me."}));
+  const edit=row();
+  if(!walk||!src&&!note){
+    if(canSnap(i))edit.append(btn(src?"Retake photo":"Add photo",()=>snap(i)));
+    edit.append(btn(note?"Edit what happened":"Write what happened",()=>write(i)));
+  }
+  if(!walk){
+    if(src)edit.append(el("a",{href:src,download:`bingo-${i+1}.jpg`,textContent:"Save photo"}));
+    edit.append(btn(proof(i)?"Unmark and delete proof":"Unmark",()=>{
+      if(s.photos?.[i])store("readwrite",d=>{d.delete("t"+i);return d.delete(i)}).catch(()=>{});
+      delete pics[i];if(s.photos)delete s.photos[i];if(s.notes)delete s.notes[i];closeView();mark(i,false)}));
+  }
+  if(edit.children.length)out.push(edit);
+  const nav=row(),step=d=>{me.at+=d;show()};
+  if(walk&&at)nav.append(btn("Back",()=>step(-1)));
+  if(walk&&at<list.length-1)nav.append(btn("Next",()=>step(1),"main"),btn("Close",closeView));
+  else nav.append(btn(walk?"Done":"Close",closeView,"main"));
+  out.push(nav);v.replaceChildren(...out);v.hidden=false;v.scrollTop=0;
+  nav.querySelector(".main").focus({preventScroll:true});
+}
+addEventListener("keydown",e=>{
+  if(!seen||!$("sheet").hidden)return;
+  if(e.key==="Escape")closeView();
+  else if(seen.walk&&e.key==="ArrowRight"&&seen.at<seen.list.length-1){seen.at++;show()}
+  else if(seen.walk&&e.key==="ArrowLeft"&&seen.at){seen.at--;show()}
+});
+const evidence=lines=>[...new Set(lines.flat())].filter(i=>i!==12);
 
 // ---- The card
 function begin(){
@@ -225,14 +294,14 @@ function begin(){
     spare.push(...m.slice(n*2));
   }
   dropPhotos();
-  Object.assign(s,{step:"pick",pairs:mix(pairs),picks:[],spare:mix(spare),own:["","",""],locked:false,at:0,lines:0,photos:{}});go();tell();
+  Object.assign(s,{step:"pick",pairs:mix(pairs),picks:[],spare:mix(spare),own:["","",""],locked:false,at:0,lines:0,photos:{},notes:{}});go();tell();
 }
 function choose(k){s.picks.push(k);if(s.picks.length===s.pairs.length)s.step="own";go()}
 function fill(){
   const spare=[...s.spare],own=s.own.map(t=>t.trim()||spare.pop());
   const cells=mix([...s.pairs.map((q,i)=>q[s.picks[i]]),...own]);
   cells.splice(12,0,"Free");
-  Object.assign(s,{step:"arrange",cells,on:cells.map((_,i)=>i===12),missed:s.pairs.map((q,i)=>q[1-s.picks[i]]),hit:[],lines:0,at:0,photos:{}});
+  Object.assign(s,{step:"arrange",cells,on:cells.map((_,i)=>i===12),missed:s.pairs.map((q,i)=>q[1-s.picks[i]]),hit:[],lines:0,at:0,photos:{},notes:{}});
   held=-1;go();
 }
 function lock(){held=-1;s.locked=true;s.step=s.room&&!s.started?"lobby":"play";go();tell()}
@@ -245,9 +314,9 @@ function mark(i,on){
     closeSheet();const pl=s.room?place(s.id):0;
     $("yell").textContent=full?"Full card!":"Bingo!";
     $("why").textContent=full?"You saw everything. Show the room.":pl&&n===1?`You're in ${nth(pl)} place! Yell it, then show your card.`:"Yell it, then show your card.";
-    $("seePhotos").hidden=!Object.keys(s.photos||{}).length;
+    owed=i;$("prove").onclick=()=>{owed=-1;view(evidence(full?won():won().filter(l=>l.includes(i))),true)};
     shout.hidden=false;$("keep").focus();
-  }else if(on)openSheet(i,true);
+  }else if(on)openSheet(i);
 }
 function tap(i){
   if(i===12)return;
@@ -255,14 +324,15 @@ function tap(i){
     if(held<0)held=i;
     else{[s.cells[held],s.cells[i]]=[s.cells[i],s.cells[held]];held=-1}
     go();
-  }else if(s.on[i])openSheet(i,false);
+  }else if(s.on[i])view([i],false);
   else mark(i,true);
 }
 function board(){
   const play=s.step==="play",win=new Set(play?won().flat():[]);
   const b=el("div",{id:"board",className:s.list?"list":""});
   s.cells.forEach((t,i)=>{
-    const c=btn(t,()=>tap(i),(play&&s.on[i]||i===12?"on ":"")+(win.has(i)?"win ":"")+(held===i?"held ":"")+(s.photos?.[i]?"pic":""));
+    const c=btn(t,()=>tap(i),(play&&s.on[i]||i===12?"on ":"")+(win.has(i)?"win ":"")+(held===i?"held ":"")+(play&&pics[i]?"pic":play&&proof(i)?"said":""));
+    if(play&&pics[i]){c.setAttribute("aria-label",t+", photo");c.replaceChildren(el("img",{src:pics[i],alt:""}),...(s.list?[t]:[]))}
     c.setAttribute("aria-pressed",play?s.on[i]:held===i);b.append(c);
   });
   return b;
@@ -304,24 +374,22 @@ const VIEWS={
     row(btn("Shuffle",()=>{const m=mix(s.cells.filter((_,i)=>i!==12));m.splice(12,0,"Free");s.cells=m;held=-1;go()})),
     row(btn(s.room&&!s.started?"Lock it in, I'm ready":"Lock it in and play",lock,"main"))],
   play:()=>{
-    const n=won().length,shots=Object.keys(s.photos||{}).length,d=el("details",{open:!!s.open,ontoggle:()=>{s.open=d.open;save()}},el("summary",{textContent:`Should've picked (${s.hit.length} happened)`}),
+    const n=won().length,d=el("details",{open:!!s.open,ontoggle:()=>{s.open=d.open;save()}},el("summary",{textContent:`Should've picked (${s.hit.length} happened)`}),
       p("The ones you passed on. Tap any that happen anyway."),
       ...s.missed.map((t,i)=>btn(t,()=>{s.hit=s.hit.includes(i)?s.hit.filter(x=>x!==i):[...s.hit,i];go()},"miss"+(s.hit.includes(i)?" on":""))));
     return [h1("Watch the party"),board(),
       el("p",{id:"status",textContent:`${s.on.filter(Boolean).length-1} of 24 spotted, ${n} ${n===1?"bingo":"bingos"}`}),
-      row(btn(s.list?"Show as grid":"Show bigger text",()=>{s.list=!s.list;go()}),btn(`My photos (${shots})`,album)),liveNode(),d,
+      row(btn(s.list?"Show as grid":"Show bigger text",()=>{s.list=!s.list;go()}),...(n?[btn("Show the evidence",()=>view(evidence(won()),true),"main")]:[])),liveNode(),d,
       ...(s.room?[p("Game code: "+s.room)]:[]),row(btn(sure?"Tap again to erase this card":s.room?"Leave game":"New card",again))];
   }
 };
 function draw(){const step=joining?"start":s.step,y=scrollY,same=app.dataset.step===step;app.replaceChildren(...VIEWS[step]());app.dataset.step=step;scrollTo(0,same?y:0)}
-$("keep").onclick=()=>{shout.hidden=true};
-$("seePhotos").onclick=album;
-$("shut").onclick=()=>{$("album").hidden=true};
+$("keep").onclick=()=>{shout.hidden=true;if(owed>=0&&!proof(owed))openSheet(owed);owed=-1};
 const invited=()=>{const c=clean(location.hash.slice(1));return c.length===4&&c!==s.room};
 addEventListener("hashchange",()=>{if(invited()){joining=s.step!=="start";draw()}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)nets.forEach(n=>{if(!n.connected)n.reconnect()})});
 joining=invited()&&s.step!=="start";
-save();draw();connect();live();echo(25000);
+save();draw();connect();live();echo(25000);loadPics();
 }
 </script>
 </body>
