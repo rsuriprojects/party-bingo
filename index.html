@@ -42,31 +42,166 @@ summary{cursor:pointer;font-weight:800;min-height:28px}
 #shout[hidden]{display:none}
 #shout h2{font-size:clamp(72px,23vw,190px);margin:0}
 #shout button{background:var(--ink)}
+h2{font-size:28px;margin:24px 0 8px}
+#oops{color:var(--gold);font-weight:800}#oops:empty{display:none}
+#bigcode{font:400 84px/1 "Lilita One",Impact,sans-serif;letter-spacing:.08em;color:var(--gold);margin:0 0 18px}
+.people{list-style:none;margin:0 0 14px;padding:0}
+.people li{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;margin-bottom:6px;border-radius:12px;background:var(--deep)}
+.people b{white-space:pre-wrap;overflow-wrap:anywhere}.people span{flex:none}
+.people .placed{background:var(--gold);color:var(--ink)}
+#board button.pic{box-shadow:inset 0 -6px 0 var(--red)}
+#sheet{position:fixed;inset:auto 0 0;padding:16px 16px 22px;background:var(--ink);font-size:20px;box-shadow:0 -4px 0 var(--gold)}
+#sheet button{background:#5a1522}#sheet .main{background:var(--gold);width:auto}
+#toast{position:fixed;inset:12px 12px auto;padding:14px 18px;border-radius:12px;background:var(--gold);color:var(--ink);font-weight:800;font-size:20px;text-align:center}
+#album{position:fixed;inset:0;overflow-y:auto;padding:16px;background:var(--ink)}
+#album>div{max-width:640px;margin:auto}figure{margin:16px 0}img{display:block;max-width:100%;border-radius:12px}
+figcaption{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;font-size:20px}figcaption a{color:var(--gold);padding:8px}
+[hidden]{display:none!important}
+main{padding-bottom:180px}
 </style>
 </head>
 <body>
 <main id="app"></main>
-<div id="shout" role="dialog" aria-modal="true" aria-labelledby="yell" hidden><h2 id="yell">Bingo!</h2><p id="why"></p><button id="keep">Keep playing</button></div>
+<div id="shout" role="dialog" aria-modal="true" aria-labelledby="yell" hidden><h2 id="yell">Bingo!</h2><p id="why"></p><div class="row"><button id="seePhotos">Show my photos</button><button id="keep">Keep playing</button></div></div>
+<div id="sheet" hidden></div>
+<div id="album" role="dialog" aria-label="My photos" hidden><div><button id="shut">Close album</button><div id="shots"></div></div></div>
+<div id="toast" role="status" hidden></div>
+<input id="cam" type="file" accept="image/*" capture="environment" hidden>
+<script src="mqtt.min.js"></script>
 <script>
 {
 // Edit these lists to change the squares. Keep each one short so it fits.
 const EASY=["Someone says “eat more”", "Someone goes to the bathroom", "Someone serves others first", "Someone goes for seconds", "Someone says “I'm so full”", "Someone checks their phone", "Someone takes a food photo", "Someone compliments the food", "Someone asks for a recipe", "Someone asks about school", "Someone asks about work", "Someone brings up the weather", "Someone refills a drink", "Someone says “back in my day”", "Someone tells an old story", "Someone hovers in the kitchen", "Someone laughs way too loud", "Someone asks for the Wi-Fi", "Someone looks for a charger", "Someone says “Merry Christmas”", "Someone asks “is there more?”", "Someone gets up for napkins", "Someone asks where the trash is", "Someone takes a selfie", "Someone says “just a little bit”", "Someone offers you a drink", "Someone talks with a full mouth", "Someone eats standing up", "Someone asks what time it is", "Someone says “long time no see”", "Someone reheats some food", "Someone steals a bite off a plate", "Someone opens the fridge to look", "Someone asks about college plans", "Someone talks about a TV show", "Someone recommends a movie", "Someone talks about sports", "Someone talks about a trip", "Someone asks “who made this?”", "Someone says “no phones”", "Someone calls for everyone to eat", "Someone asks for a spoon or fork", "Someone moves chairs around", "Someone says “you look great”", "Someone sneezes", "Someone talks about sleep", "Someone asks “what's in this?”", "Someone says “I shouldn't, but…”", "Someone picks at dessert early", "Someone says “remember when…”", "Someone wears red and green", "“You've gotten so tall”", "The doorbell rings", "Two people hug hello"];
 const MID=["Someone talks politics", "Someone spills something", "Someone starts doing dishes", "Someone brings up traffic", "Someone brings up gas prices", "Someone yawns", "Someone turns up the music", "Someone says it's too cold", "Someone says it's too hot", "Someone tells a dad joke", "Someone sings along", "Someone mispronounces slang", "Someone asks who's dating", "Someone tries to go home", "Someone packs leftovers", "Someone loses their phone", "Someone shows a video", "Someone talks about their health", "Someone brags about their kid", "Someone talks about house prices", "Someone gives driving directions", "Someone takes a work call", "Someone says “kids these days”", "Someone talks about AI", "Someone asks for tech help", "Someone argues about a fact", "Someone Googles to settle a debate", "Someone changes the song", "Someone gets shushed", "Someone gives career advice", "Someone talks about retirement", "Someone mentions the gym", "Someone says “diet starts tomorrow”", "Someone turns down more food, fails", "Someone loosens their belt", "Someone wears a Santa hat", "Someone burns their tongue", "Someone talks about crypto or stocks", "Someone complains about prices", "Someone gossips", "Someone interrupts a story", "Someone corrects someone's story", "Someone asks “whose cup is this?”", "Someone holds their phone too close", "Someone zooms in on a photo", "Someone scrolls at the table", "Someone says “we should do this more”", "Group photo gets retaken", "Two people fight over dishes", "Goodbye takes 10+ minutes", "A photo has a finger in it", "All the parents in one room", "All the kids in one room", "Three people talk at once"];
 const RARE=["Someone falls asleep", "Someone drops food", "Someone dances", "Someone breaks something", "Someone video calls family", "Someone gets called the wrong name", "Someone snorts laughing", "Someone hides from chores", "Someone wins an argument", "Someone admits they were wrong", "Someone cries laughing", "Someone does an impression", "Someone re-gifts a present", "Someone trips on something", "Someone walks into a door", "Someone wears the same outfit", "Someone gets food on their shirt", "Someone says a Gen Z word right", "Someone does a TikTok dance", "Someone plays an instrument", "Someone does a magic trick", "Someone starts a card game", "Someone forgets why they came in", "Someone locks themselves out", "Someone double dips", "Someone leaves, then comes back", "Someone gives a toast", "Someone sings a whole carol", "Someone sits on something", "Someone sets off an alarm", "Someone tells an embarrassing story", "Someone spoils a show or movie", "Someone asks what “rizz” means", "Someone wears sunglasses inside", "Someone sends a text to the wrong chat", "Same story told twice", "Phone rings on full volume", "A baby photo comes out", "The whole room goes silent", "The lights go out", "Two people say it in unison", "A dish gets fully finished"];
-const KEY="party-bingo-1",app=document.getElementById("app"),shout=document.getElementById("shout");
+const KEY="party-bingo-1",app=document.getElementById("app"),shout=document.getElementById("shout"),$=i=>document.getElementById(i);
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const LINES=[];
 for(let i=0;i<5;i++){LINES.push([0,1,2,3,4].map(n=>i*5+n));LINES.push([0,1,2,3,4].map(n=>n*5+i))}
 LINES.push([0,6,12,18,24],[4,8,12,16,20]);
-let s=null,held=-1,sure=false;
+const ABC="BCDFGHJKMNPQRSTVWXZ",clean=t=>t.toUpperCase().split("").filter(c=>ABC.includes(c)).join("").slice(0,4);
+const nth=n=>n+(n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th");
+let s=null,held=-1,sure=false,joining=false,sheetAt=-1,toastT=0;
 try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!s||!s.step)s={step:"start"};
+s.id=s.id||Math.random().toString(36).slice(2,12);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
 const go=()=>{save();draw()};
-// Every value goes in as text, so typed squares can't break the page.
+// Every value goes in as text, so names and typed squares can't break the page.
 const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n};
 const btn=(text,fn,cls="")=>el("button",{type:"button",textContent:text,className:cls,onclick:fn});
+const p=text=>el("p",{textContent:text}),h1=text=>el("h1",{textContent:text}),row=(...k)=>el("div",{className:"row"},...k);
 
+// ---- Lobby. Phones trade names and scores through two free public relays, so one can fail.
+const BROKERS=window.BROKERS||["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+let nets=[],players={},room=null,joinedAt=0;
+const base=()=>`rsuri-party-bingo/v1/${s.room}/`;
+const online=()=>nets.some(n=>n.connected);
+const send=(n,t,d)=>n.publish(base()+t,d?JSON.stringify(d):"",{retain:true,qos:1,properties:d?{messageExpiryInterval:43200}:{}});
+const me=()=>({id:s.id,name:s.name,ready:!!s.locked,spotted:s.locked?s.on.filter(Boolean).length-1:0,lines:s.locked?s.lines:0,at:s.locked&&s.at||0,v:s.v||0});
+function tell(){if(!s.room)return;s.v=Math.max(Date.now(),(s.v||0)+1);save();players[s.id]=me();nets.forEach(n=>n.connected&&send(n,"p/"+s.id,me()));live()}
+function tellRoom(){nets.forEach(n=>n.connected&&room&&send(n,"room",room))}
+function connect(){
+  nets.forEach(n=>n.end(true));nets=[];players={};room=s.host?{host:s.id,started:s.started||0}:null;joinedAt=Date.now();
+  if(!s.room||!window.mqtt)return;
+  players[s.id]=me();const pre=base();
+  nets=BROKERS.map(u=>{
+    const n=mqtt.connect(u,{protocolVersion:5,clean:true,keepalive:30,reconnectPeriod:2500,connectTimeout:8000,clientId:"pb"+s.id+Math.random().toString(36).slice(2,7)});
+    n.on("connect",()=>{n.subscribe(pre+"#",{qos:1});send(n,"p/"+s.id,me());if(s.host)send(n,"room",room);live()});
+    n.on("close",live);n.on("error",()=>{});
+    n.on("message",(t,m)=>{if(t.startsWith(pre))hear(t.slice(pre.length),m.toString())});
+    return n;
+  });
+  setTimeout(live,6000);
+}
+function hear(t,m){
+  let d=null;if(m.length>600)return;
+  if(m)try{d=JSON.parse(m)}catch(e){return}
+  if(t==="room"){
+    if(!d)return;
+    const started=Math.max(room?.started||0,Number(d.started)||0);room={host:String(d.host),started};s.started=started;save();
+    if(started&&s.step==="lobby"&&s.locked){s.step="play";go();toast("The game is on!")}else live();
+    return;
+  }
+  const id=t.slice(2);if(!t.startsWith("p/")||id===s.id)return;
+  if(!d){delete players[id];live();return}
+  const old=players[id];if(old&&old.v>=d.v||Object.keys(players).length>60)return;
+  const num=x=>Number(x)||0;
+  players[id]={id,name:String(d.name||"Player").slice(0,16),ready:!!d.ready,spotted:num(d.spotted),lines:num(d.lines),at:num(d.at),v:num(d.v)};
+  if(old&&!old.at&&players[id].at&&s.step==="play")toast(`${players[id].name} got bingo! ${nth(place(id))} place`);
+  live();
+}
+const ranked=()=>Object.values(players).sort((a,b)=>(a.at||Infinity)-(b.at||Infinity)||b.spotted-a.spotted||(a.id<b.id?-1:1));
+const place=id=>ranked().filter(q=>q.at).findIndex(q=>q.id===id)+1;
+function start(){room={host:room?.host||s.id,started:Date.now()};s.started=room.started;tellRoom();s.step="play";go()}
+function enter(code,host){
+  const name=$("name").value.trim();
+  if(!name){$("oops").textContent="Type your first name.";return}
+  if(code.length!==4){$("oops").textContent="The code is 4 letters.";return}
+  leave();dropPhotos();
+  s={step:"lobby",id:s.id,name,room:code,host,v:s.v};joining=false;
+  try{history.replaceState(null,"","#"+code)}catch(e){}
+  save();connect();draw();
+}
+function leave(){if(s.room)nets.forEach(n=>{if(n.connected)send(n,"p/"+s.id,null);n.end()});nets=[];players={};room=null}
+function liveNode(){
+  const box=el("div",{id:"live"});if(!s.room)return box;
+  const all=ranked(),inPlay=s.step==="play";
+  if(!online())box.append(p(Date.now()-joinedAt>5500?"Can't reach the lobby. Your card still works. Check your connection.":"Connecting…"));
+  else if(!room&&Date.now()-joinedAt>5500)box.append(p("No game found with this code yet. Check it with the host."));
+  const ol=el("ul",{className:"people"});
+  all.forEach(q=>{const pl=q.at?nth(place(q.id)):"";
+    ol.append(el("li",{className:pl?"placed":""},el("b",{textContent:(pl?pl+"  ":"")+q.name+(q.id===s.id?" (you)":"")}),el("span",{textContent:inPlay?(q.ready?`${q.spotted} of 24`:"Making a card"):q.ready?"Ready":"Making a card"})))});
+  if(inPlay)box.append(el("h2",{textContent:"Standings"}));
+  box.append(ol);
+  if(s.step==="lobby"&&s.locked&&!room?.started){
+    const wait=all.filter(q=>!q.ready).length;
+    if(!wait&&all.length>1)box.append(btn("Everyone's ready. Start!",start,"main"));
+    else if(s.host)box.append(p(wait?`Waiting on ${wait} more.`:"Waiting for people to join."),btn("Start now anyway",start));
+    else box.append(p(wait?`Waiting on ${wait} more.`:"Waiting for people to join."));
+  }
+  return box;
+}
+function live(){$("live")?.replaceWith(liveNode())}
+function toast(t){$("toast").textContent=t;$("toast").hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$("toast").hidden=true},5000)}
+
+// ---- Photos stay in this browser. They are never sent anywhere.
+const store=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open("party-bingo",1);o.onupgradeneeded=()=>o.result.createObjectStore("photos");o.onerror=()=>no(o.error);
+  o.onsuccess=()=>{const tx=o.result.transaction("photos",mode),r=fn(tx.objectStore("photos"));tx.oncomplete=()=>{o.result.close();ok(r.result)};tx.onerror=tx.onabort=()=>{o.result.close();no(tx.error)}}});
+const dropPhotos=()=>store("readwrite",d=>d.clear()).catch(()=>{});
+const canSnap=i=>!/bathroom|toilet|restroom/i.test(s.cells[i]);
+$("cam").onchange=async e=>{
+  const f=e.target.files[0],i=sheetAt;e.target.value="";if(!f||i<0)return;
+  const url=URL.createObjectURL(f);
+  try{
+    const im=new Image();im.src=url;await im.decode();
+    const k=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),c=el("canvas",{width:im.naturalWidth*k,height:im.naturalHeight*k});
+    c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+    await store("readwrite",d=>d.put(c.toDataURL("image/jpeg",.82),i));
+    s.photos={...s.photos,[i]:1};closeSheet();go();toast("Photo saved to your album");
+  }catch(err){toast("That photo didn't save. Try again.")}
+  URL.revokeObjectURL(url);
+};
+async function album(){
+  const list=$("shots");list.replaceChildren();$("album").hidden=false;shout.hidden=true;$("shut").focus();
+  for(const i of Object.keys(s.photos||{}).map(Number)){
+    let src;try{src=await store("readonly",d=>d.get(i))}catch(e){}
+    if(src)list.append(el("figure",{},el("img",{src,alt:s.cells[i]}),el("figcaption",{},el("b",{textContent:s.cells[i]}),el("a",{href:src,download:`bingo-${i+1}.jpg`,textContent:"Save"}))));
+  }
+  if(!list.children.length)list.append(p("No photos yet. Tap a square, then Add photo."));
+}
+function openSheet(i,fresh){
+  sheetAt=i;const has=s.photos?.[i],acts=row();
+  if(canSnap(i))acts.append(btn(has?"Retake photo":"Add photo",()=>$("cam").click(),"main"));
+  if(!fresh)acts.append(btn(has?"Unmark and delete photo":"Unmark",()=>{
+    if(has){store("readwrite",d=>d.delete(i)).catch(()=>{});delete s.photos[i]}
+    closeSheet();mark(i,false)}));
+  acts.append(btn(fresh?"No photo":"Close",closeSheet));
+  $("sheet").replaceChildren(el("b",{textContent:(fresh?"Got it: ":"")+s.cells[i]}),acts);$("sheet").hidden=false;
+}
+function closeSheet(){sheetAt=-1;$("sheet").hidden=true}
+
+// ---- The card
 function begin(){
   const pairs=[],spare=[];
   for(const [list,n] of [[EASY,9],[MID,8],[RARE,4]]){
@@ -74,76 +209,104 @@ function begin(){
     for(let i=0;i<n;i++)pairs.push([m[i*2],m[i*2+1]]);
     spare.push(...m.slice(n*2));
   }
-  s={step:"pick",pairs:mix(pairs),picks:[],spare:mix(spare),own:["","",""]};go();
+  dropPhotos();
+  Object.assign(s,{step:"pick",pairs:mix(pairs),picks:[],spare:mix(spare),own:["","",""],locked:false,at:0,lines:0,photos:{}});go();tell();
 }
 function choose(k){s.picks.push(k);if(s.picks.length===s.pairs.length)s.step="own";go()}
 function fill(){
   const spare=[...s.spare],own=s.own.map(t=>t.trim()||spare.pop());
-  const cells=mix([...s.pairs.map((p,i)=>p[s.picks[i]]),...own]);
+  const cells=mix([...s.pairs.map((q,i)=>q[s.picks[i]]),...own]);
   cells.splice(12,0,"Free");
-  Object.assign(s,{step:"arrange",cells,on:cells.map((_,i)=>i===12),missed:s.pairs.map((p,i)=>p[1-s.picks[i]]),hit:[],lines:0});
+  Object.assign(s,{step:"arrange",cells,on:cells.map((_,i)=>i===12),missed:s.pairs.map((q,i)=>q[1-s.picks[i]]),hit:[],lines:0,at:0,photos:{}});
   held=-1;go();
 }
+function lock(){held=-1;s.locked=true;s.step=s.room&&!s.started?"lobby":"play";go();tell()}
 const won=()=>LINES.filter(l=>l.every(i=>s.on[i]));
+function mark(i,on){
+  s.on[i]=on;
+  const n=won().length,full=s.on.every(Boolean),more=n>s.lines;
+  s.lines=n;s.at=n?s.at||Date.now():0;go();tell();
+  if(on&&(more||full)){
+    closeSheet();const pl=s.room?place(s.id):0;
+    $("yell").textContent=full?"Full card!":"Bingo!";
+    $("why").textContent=full?"You saw everything. Show the room.":pl&&n===1?`You're in ${nth(pl)} place! Yell it, then show your card.`:"Yell it, then show your card.";
+    $("seePhotos").hidden=!Object.keys(s.photos||{}).length;
+    shout.hidden=false;$("keep").focus();
+  }else if(on)openSheet(i,true);
+}
 function tap(i){
   if(i===12)return;
   if(s.step==="arrange"){
     if(held<0)held=i;
     else{[s.cells[held],s.cells[i]]=[s.cells[i],s.cells[held]];held=-1}
     go();
-  }else{
-    s.on[i]=!s.on[i];
-    const n=won().length,full=s.on.every(Boolean),more=n>s.lines;
-    s.lines=n;go();
-    if(more||full&&s.on[i]){
-      document.getElementById("yell").textContent=full?"Full card!":"Bingo!";
-      document.getElementById("why").textContent=full?"You saw everything. Show the room.":"Yell it, then show your card.";
-      shout.hidden=false;document.getElementById("keep").focus();
-    }
-  }
-  document.querySelectorAll("#board button")[i]?.focus({preventScroll:true});
+  }else if(s.on[i])openSheet(i,false);
+  else mark(i,true);
 }
 function board(){
-  const win=new Set(s.step==="play"?won().flat():[]);
+  const play=s.step==="play",win=new Set(play?won().flat():[]);
   const b=el("div",{id:"board",className:s.list?"list":""});
   s.cells.forEach((t,i)=>{
-    const play=s.step==="play",c=btn(t,()=>tap(i),(play&&s.on[i]||i===12?"on ":"")+(win.has(i)?"win ":"")+(held===i?"held":""));
-    c.lang="en";c.setAttribute("aria-pressed",play?s.on[i]:held===i);b.append(c);
+    const c=btn(t,()=>tap(i),(play&&s.on[i]||i===12?"on ":"")+(win.has(i)?"win ":"")+(held===i?"held ":"")+(s.photos?.[i]?"pic":""));
+    c.setAttribute("aria-pressed",play?s.on[i]:held===i);b.append(c);
   });
   return b;
 }
+function again(){
+  if(!sure){sure=true;draw();setTimeout(()=>{if(sure){sure=false;draw()}},4000);return}
+  sure=false;leave();dropPhotos();closeSheet();s={step:"start",id:s.id,name:s.name,v:s.v};
+  try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+  go();
+}
 const VIEWS={
-  start:()=>[el("h1",{textContent:"Christmas party bingo"}),
-    el("p",{textContent:"Build your own card, then watch the party. When you see something on your card happen, tap it. Five in a row wins."}),
-    el("p",{textContent:"One rule: somebody else has to have seen it too."}),
-    btn("Make my card",begin,"main")],
-  pick:()=>{
-    const i=s.picks.length,p=s.pairs[i],bar=el("i");bar.style.width=i/21*100+"%";
-    const row=el("div",{className:"row"});
-    if(i)row.append(btn("Go back",()=>{s.picks.pop();go()}));
-    row.append(btn("Pick the rest for me",()=>{while(s.picks.length<s.pairs.length)s.picks.push(Math.random()<.5?0:1);s.step="own";go()}));
-    return [el("h1",{textContent:"Which is more likely?"}),el("p",{textContent:`Pick one for your card. ${i+1} of 21`}),el("div",{className:"bar"},bar),
-      btn(p[0],()=>choose(0),"choice"),el("div",{className:"or",textContent:"or"}),btn(p[1],()=>choose(1),"choice"),row];
+  start:()=>{
+    const link=clean(location.hash.slice(1)),name=el("input",{id:"name",maxLength:16,value:s.name||"",autocomplete:"off"}),code=el("input",{id:"code",maxLength:8,value:link.length===4?link:"",autocomplete:"off",autocapitalize:"characters",spellcheck:false});
+    const out=[h1("Christmas party bingo"),p("Build your own card, then watch the party. See something on your card? Tap it. Five in a row wins, but somebody else has to have seen it too."),
+      el("label",{},"Your first name",name),el("label",{},"Game code, if you have one",code),el("p",{id:"oops",role:"alert"}),
+      btn("Join the game",()=>enter(clean(code.value),false),"main"),
+      row(btn("Host a new game",()=>enter(Array.from({length:4},()=>ABC[Math.floor(Math.random()*ABC.length)]).join(""),true)),
+        joining?btn("Back to my card",()=>{joining=false;draw()}):btn("Play solo",begin))];
+    if(joining)out.push(p("Joining replaces the card you have now."));
+    return out;
   },
-  own:()=>[el("h1",{textContent:"Write three of your own"}),el("p",{textContent:"What do you know will happen tonight? Leave any blank and we'll fill it in."}),
+  lobby:()=>{
+    const url=location.href.split("#")[0]+"#"+s.room;
+    const share=btn("Send the invite link",async()=>{try{if(navigator.share)await navigator.share({title:"Party bingo",url});else{await navigator.clipboard.writeText(url);share.textContent="Link copied"}}catch(e){}});
+    return [h1(s.locked?"You're ready":"You're in"),p("Game code"),el("div",{id:"bigcode",textContent:s.room}),
+      ...(s.locked?[]:[btn("Make my card",begin,"main")]),row(share),el("h2",{textContent:"Players"}),liveNode(),row(btn(sure?"Tap again to leave":"Leave game",again))];
+  },
+  pick:()=>{
+    const i=s.picks.length,q=s.pairs[i],bar=el("i");bar.style.width=i/21*100+"%";const r=row();
+    if(i)r.append(btn("Go back",()=>{s.picks.pop();go()}));
+    r.append(btn("Pick the rest for me",()=>{while(s.picks.length<s.pairs.length)s.picks.push(Math.random()<.5?0:1);s.step="own";go()}));
+    return [h1("Which is more likely?"),p(`Pick one for your card. ${i+1} of 21`),el("div",{className:"bar"},bar),
+      btn(q[0],()=>choose(0),"choice"),el("div",{className:"or",textContent:"or"}),btn(q[1],()=>choose(1),"choice"),r];
+  },
+  own:()=>[h1("Write three of your own"),p("What do you know will happen tonight? Leave any blank and we'll fill it in."),
     ...s.own.map((v,i)=>{const n=el("input",{id:"own"+i,maxLength:36,value:v,autocomplete:"off",oninput:()=>{s.own[i]=n.value;save()}});return el("label",{},"Square "+(i+1),n)}),
-    btn("Build my card",fill,"main"),el("div",{className:"row"},btn("Go back",()=>{s.picks.pop();s.step="pick";go()}))],
-  arrange:()=>[el("h1",{textContent:"Arrange your card"}),el("p",{textContent:"Tap two squares to swap them. Put your best bets in a line."}),board(),
-    el("div",{className:"row"},btn("Shuffle",()=>{const c=s.cells.filter((_,i)=>i!==12),m=mix(c);m.splice(12,0,"Free");s.cells=m;held=-1;go()})),
-    el("div",{className:"row"},btn("Lock it in and play",()=>{held=-1;s.step="play";go()},"main"))],
+    btn("Build my card",fill,"main"),row(btn("Go back",()=>{s.picks.pop();s.step="pick";go()}))],
+  arrange:()=>[h1("Arrange your card"),p("Tap two squares to swap them. Put your best bets in a line."),board(),
+    row(btn("Shuffle",()=>{const m=mix(s.cells.filter((_,i)=>i!==12));m.splice(12,0,"Free");s.cells=m;held=-1;go()})),
+    row(btn(s.room&&!s.started?"Lock it in, I'm ready":"Lock it in and play",lock,"main"))],
   play:()=>{
-    const n=won().length,d=el("details",{open:!!s.open,ontoggle:()=>{s.open=d.open;save()}},el("summary",{textContent:`Should've picked (${s.hit.length} happened)`}),
-      el("p",{textContent:"The ones you passed on. Tap any that happen anyway."}),
+    const n=won().length,shots=Object.keys(s.photos||{}).length,d=el("details",{open:!!s.open,ontoggle:()=>{s.open=d.open;save()}},el("summary",{textContent:`Should've picked (${s.hit.length} happened)`}),
+      p("The ones you passed on. Tap any that happen anyway."),
       ...s.missed.map((t,i)=>btn(t,()=>{s.hit=s.hit.includes(i)?s.hit.filter(x=>x!==i):[...s.hit,i];go()},"miss"+(s.hit.includes(i)?" on":""))));
-    return [el("h1",{textContent:"Watch the party"}),board(),
+    return [h1("Watch the party"),board(),
       el("p",{id:"status",textContent:`${s.on.filter(Boolean).length-1} of 24 spotted, ${n} ${n===1?"bingo":"bingos"}`}),
-      el("div",{className:"row"},btn(s.list?"Show as grid":"Show bigger text",()=>{s.list=!s.list;go()}),
-        btn(sure?"Tap again to erase this card":"New card",()=>{if(sure){sure=false;s={step:"start"};go()}else{sure=true;draw();setTimeout(()=>{if(sure){sure=false;draw()}},4000)}})),d];
+      row(btn(s.list?"Show as grid":"Show bigger text",()=>{s.list=!s.list;go()}),btn(`My photos (${shots})`,album)),liveNode(),d,
+      ...(s.room?[p("Game code: "+s.room)]:[]),row(btn(sure?"Tap again to erase this card":s.room?"Leave game":"New card",again))];
   }
 };
-function draw(){const y=scrollY,same=app.dataset.step===s.step;app.replaceChildren(...VIEWS[s.step]());app.dataset.step=s.step;scrollTo(0,same?y:0)}
-document.getElementById("keep").onclick=()=>{shout.hidden=true};
-draw();
+function draw(){const step=joining?"start":s.step,y=scrollY,same=app.dataset.step===step;app.replaceChildren(...VIEWS[step]());app.dataset.step=step;scrollTo(0,same?y:0)}
+$("keep").onclick=()=>{shout.hidden=true};
+$("seePhotos").onclick=album;
+$("shut").onclick=()=>{$("album").hidden=true};
+const invited=()=>{const c=clean(location.hash.slice(1));return c.length===4&&c!==s.room};
+addEventListener("hashchange",()=>{if(invited()){joining=s.step!=="start";draw()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)nets.forEach(n=>{if(!n.connected)n.reconnect()})});
+joining=invited()&&s.step!=="start";
+save();draw();connect();live();
 }
 </script>
 </body>
