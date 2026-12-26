@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Christmas party bingo</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--red:#a3162a;--deep:#7c0d1f;--paper:#fff;--ink:#2b0a10;--gold:#ffc93c;--pine:#0f5a3c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--red);color:#fff;font:600 18px/1.45 Nunito,system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:20px 12px 40px}
+h1,h2{font:400 clamp(32px,9vw,46px)/1.05 "Lilita One",Impact,sans-serif;margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 16px}
+button,input{font:inherit}
+button{min-height:52px;border:0;border-radius:12px;padding:10px 20px;cursor:pointer;font-weight:800;background:var(--deep);color:#fff}
+button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+.main{background:var(--gold);color:var(--ink);width:100%;font-size:20px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.row button{flex:1 1 140px}
+.bar{height:12px;border-radius:6px;background:var(--deep);margin:0 0 18px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold)}
+.choice{display:block;width:100%;min-height:124px;margin:0;background:var(--paper);color:var(--ink);font-size:24px;line-height:1.25}
+.or{text-align:center;margin:8px 0;font-weight:800}
+label{display:block;margin-bottom:14px;font-weight:800}
+input{display:block;width:100%;margin-top:6px;padding:14px;border:0;border-radius:12px;background:#fff;color:var(--ink)}
+#board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#board button{aspect-ratio:1/1.12;min-height:0;padding:3px;border-radius:9px;background:var(--paper);color:var(--ink);font-size:clamp(11px,3vw,17px);line-height:1.12;overflow:hidden;overflow-wrap:break-word;hyphens:auto}
+#board button.on{background:var(--pine);color:#fff}
+#board button.win{background:var(--gold);color:var(--ink)}
+#board button.held{box-shadow:0 0 0 5px var(--gold)}
+#board.list{grid-template-columns:1fr;gap:8px}
+#board.list button{aspect-ratio:auto;min-height:60px;padding:12px 16px;font-size:21px;text-align:left}
+#status{font-size:20px;font-weight:800;margin:14px 0 0}
+details{margin-top:24px;background:var(--deep);border-radius:12px;padding:14px 16px}
+summary{cursor:pointer;font-weight:800;min-height:28px}
+.miss{display:block;width:100%;text-align:left;margin-top:8px;background:var(--red)}
+.miss.on{background:var(--gold);color:var(--ink)}
+#shout{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:20px;background:var(--gold);color:var(--ink)}
+#shout[hidden]{display:none}
+#shout h2{font-size:clamp(72px,23vw,190px);margin:0}
+#shout button{background:var(--ink)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="shout" role="dialog" aria-modal="true" aria-labelledby="yell" hidden><h2 id="yell">Bingo!</h2><p id="why"></p><button id="keep">Keep playing</button></div>
+<script>
+{
+// Edit these lists to change the squares. Keep each one short so it fits.
+const EASY=["Someone says “eat more”","Someone goes to the bathroom","Someone serves others first","Someone goes for seconds","Someone says “I'm so full”","Someone checks their phone","Someone takes a food photo","Someone compliments the food","Someone asks for a recipe","Someone asks about school","Someone asks about work","“You've gotten so tall”","Someone brings up the weather","Someone refills a drink","Someone says “back in my day”","Someone tells an old story","Someone hovers in the kitchen","Someone laughs way too loud","Someone asks for the Wi-Fi","Someone looks for a charger"];
+const MID=["Someone talks politics","Group photo gets retaken","Someone spills something","Someone starts doing dishes","Two people fight over dishes","Someone brings up traffic","Someone brings up gas prices","Someone yawns","Someone turns up the music","Someone complains it's cold","Someone complains it's hot","Someone tells a dad joke","Someone sings along","Someone mispronounces slang","Someone asks who's dating","Someone tries to go home","Goodbye takes 10+ minutes","Someone packs leftovers","Someone loses their phone","Someone shows a video"];
+const RARE=["Someone falls asleep","Someone drops food","Someone dances","Same story told twice","Someone breaks something","Someone video calls family","Someone gets called the wrong name","Someone snorts laughing","Phone rings on full volume","A baby photo comes out","Someone hides from chores","Someone wins an argument"];
+const KEY="party-bingo-1",app=document.getElementById("app"),shout=document.getElementById("shout");
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const LINES=[];
+for(let i=0;i<5;i++){LINES.push([0,1,2,3,4].map(n=>i*5+n));LINES.push([0,1,2,3,4].map(n=>n*5+i))}
+LINES.push([0,6,12,18,24],[4,8,12,16,20]);
+let s=null,held=-1,sure=false;
+try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!s||!s.step)s={step:"start"};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+const go=()=>{save();draw()};
+// Every value goes in as text, so typed squares can't break the page.
+const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n};
+const btn=(text,fn,cls="")=>el("button",{type:"button",textContent:text,className:cls,onclick:fn});
+
+function begin(){
+  const pairs=[],spare=[];
+  for(const [list,n] of [[EASY,9],[MID,8],[RARE,4]]){
+    const m=mix(list);
+    for(let i=0;i<n;i++)pairs.push([m[i*2],m[i*2+1]]);
+    spare.push(...m.slice(n*2));
+  }
+  s={step:"pick",pairs:mix(pairs),picks:[],spare:mix(spare),own:["","",""]};go();
+}
+function choose(k){s.picks.push(k);if(s.picks.length===s.pairs.length)s.step="own";go()}
+function fill(){
+  const spare=[...s.spare],own=s.own.map(t=>t.trim()||spare.pop());
+  const cells=mix([...s.pairs.map((p,i)=>p[s.picks[i]]),...own]);
+  cells.splice(12,0,"Free");
+  Object.assign(s,{step:"arrange",cells,on:cells.map((_,i)=>i===12),missed:s.pairs.map((p,i)=>p[1-s.picks[i]]),hit:[],lines:0});
+  held=-1;go();
+}
+const won=()=>LINES.filter(l=>l.every(i=>s.on[i]));
+function tap(i){
+  if(i===12)return;
+  if(s.step==="arrange"){
+    if(held<0)held=i;
+    else{[s.cells[held],s.cells[i]]=[s.cells[i],s.cells[held]];held=-1}
+    go();
+  }else{
+    s.on[i]=!s.on[i];
+    const n=won().length,full=s.on.every(Boolean),more=n>s.lines;
+    s.lines=n;go();
+    if(more||full&&s.on[i]){
+      document.getElementById("yell").textContent=full?"Full card!":"Bingo!";
+      document.getElementById("why").textContent=full?"You saw everything. Show the room.":"Yell it, then show your card.";
+      shout.hidden=false;document.getElementById("keep").focus();
+    }
+  }
+  document.querySelectorAll("#board button")[i]?.focus({preventScroll:true});
+}
+function board(){
+  const win=new Set(s.step==="play"?won().flat():[]);
+  const b=el("div",{id:"board",className:s.list?"list":""});
+  s.cells.forEach((t,i)=>{
+    const play=s.step==="play",c=btn(t,()=>tap(i),(play&&s.on[i]||i===12?"on ":"")+(win.has(i)?"win ":"")+(held===i?"held":""));
+    c.lang="en";c.setAttribute("aria-pressed",play?s.on[i]:held===i);b.append(c);
+  });
+  return b;
+}
+const VIEWS={
+  start:()=>[el("h1",{textContent:"Christmas party bingo"}),
+    el("p",{textContent:"Build your own card, then watch the party. When you see something on your card happen, tap it. Five in a row wins."}),
+    el("p",{textContent:"One rule: somebody else has to have seen it too."}),
+    btn("Make my card",begin,"main")],
+  pick:()=>{
+    const i=s.picks.length,p=s.pairs[i],bar=el("i");bar.style.width=i/21*100+"%";
+    const row=el("div",{className:"row"});
+    if(i)row.append(btn("Go back",()=>{s.picks.pop();go()}));
+    row.append(btn("Pick the rest for me",()=>{while(s.picks.length<s.pairs.length)s.picks.push(Math.random()<.5?0:1);s.step="own";go()}));
+    return [el("h1",{textContent:"Which is more likely?"}),el("p",{textContent:`Pick one for your card. ${i+1} of 21`}),el("div",{className:"bar"},bar),
+      btn(p[0],()=>choose(0),"choice"),el("div",{className:"or",textContent:"or"}),btn(p[1],()=>choose(1),"choice"),row];
+  },
+  own:()=>[el("h1",{textContent:"Write three of your own"}),el("p",{textContent:"What do you know will happen tonight? Leave any blank and we'll fill it in."}),
+    ...s.own.map((v,i)=>{const n=el("input",{id:"own"+i,maxLength:36,value:v,autocomplete:"off",oninput:()=>{s.own[i]=n.value;save()}});return el("label",{},"Square "+(i+1),n)}),
+    btn("Build my card",fill,"main"),el("div",{className:"row"},btn("Go back",()=>{s.picks.pop();s.step="pick";go()}))],
+  arrange:()=>[el("h1",{textContent:"Arrange your card"}),el("p",{textContent:"Tap two squares to swap them. Put your best bets in a line."}),board(),
+    el("div",{className:"row"},btn("Shuffle",()=>{const c=s.cells.filter((_,i)=>i!==12),m=mix(c);m.splice(12,0,"Free");s.cells=m;held=-1;go()})),
+    el("div",{className:"row"},btn("Lock it in and play",()=>{held=-1;s.step="play";go()},"main"))],
+  play:()=>{
+    const n=won().length,d=el("details",{open:!!s.open,ontoggle:()=>{s.open=d.open;save()}},el("summary",{textContent:`Should've picked (${s.hit.length} happened)`}),
+      el("p",{textContent:"The ones you passed on. Tap any that happen anyway."}),
+      ...s.missed.map((t,i)=>btn(t,()=>{s.hit=s.hit.includes(i)?s.hit.filter(x=>x!==i):[...s.hit,i];go()},"miss"+(s.hit.includes(i)?" on":""))));
+    return [el("h1",{textContent:"Watch the party"}),board(),
+      el("p",{id:"status",textContent:`${s.on.filter(Boolean).length-1} of 24 spotted, ${n} ${n===1?"bingo":"bingos"}`}),
+      el("div",{className:"row"},btn(s.list?"Show as grid":"Show bigger text",()=>{s.list=!s.list;go()}),
+        btn(sure?"Tap again to erase this card":"New card",()=>{if(sure){sure=false;s={step:"start"};go()}else{sure=true;draw();setTimeout(()=>{if(sure){sure=false;draw()}},4000)}})),d];
+  }
+};
+function draw(){const y=scrollY,same=app.dataset.step===s.step;app.replaceChildren(...VIEWS[s.step]());app.dataset.step=s.step;scrollTo(0,same?y:0)}
+document.getElementById("keep").onclick=()=>{shout.hidden=true};
+draw();
+}
+</script>
+</body>
+</html>
