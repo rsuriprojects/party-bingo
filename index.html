@@ -99,6 +99,12 @@ textarea:focus-visible{outline:4px solid var(--gold)}
 const EASY=["Someone says “eat more”", "Someone goes to the bathroom", "Someone serves others first", "Someone goes for seconds", "Someone says “I'm so full”", "Someone checks their phone", "Someone takes a food photo", "Someone compliments the food", "Someone asks for a recipe", "Someone asks about school", "Someone asks about work", "Someone brings up the weather", "Someone refills a drink", "Someone says “back in my day”", "Someone tells an old story", "Someone hovers in the kitchen", "Someone laughs way too loud", "Someone asks for the Wi-Fi", "Someone looks for a charger", "Someone yells Merry Christmas", "Someone asks “is there more?”", "Someone gets up for napkins", "Someone asks where the trash is", "Someone takes a selfie", "Someone says “just a little bit”", "Someone offers you a drink", "Someone talks with a full mouth", "Someone eats standing up", "Someone asks what time it is", "Someone says “long time no see”", "Someone reheats some food", "Someone steals a bite off a plate", "Someone opens the fridge to look", "Someone asks about college plans", "Someone talks about a TV show", "Someone recommends a movie", "Someone talks about sports", "Someone talks about a trip", "Someone asks “who made this?”", "Someone says “no phones”", "Someone calls for everyone to eat", "Someone asks for a spoon or fork", "Someone moves chairs around", "Someone says “you look great”", "Someone sneezes", "Someone talks about sleep", "Someone asks “what's in this?”", "Someone says “I shouldn't, but…”", "Someone picks at dessert early", "Someone says “remember when…”", "Someone wears red and green", "“You've gotten so tall”", "The doorbell rings", "Two people hug hello"];
 const MID=["Someone talks politics", "Someone spills something", "Someone starts doing dishes", "Someone brings up traffic", "Someone brings up gas prices", "Someone yawns", "Someone turns up the music", "Someone says it's too cold", "Someone says it's too hot", "Someone tells a dad joke", "Someone sings along", "Someone mispronounces slang", "Someone asks who's dating", "Someone tries to go home", "Someone packs leftovers", "Someone loses their phone", "Someone shows a video", "Someone talks about their health", "Someone brags about their kid", "Someone talks about house prices", "Someone gives driving directions", "Someone takes a work call", "Someone says “kids these days”", "Someone talks about AI", "Someone asks for tech help", "Someone argues about a fact", "Someone Googles to settle a debate", "Someone changes the song", "Someone gets shushed", "Someone gives career advice", "Someone talks about retirement", "Someone mentions the gym", "Someone says “diet starts tomorrow”", "Someone turns down more food, fails", "Someone loosens their belt", "Someone wears a Santa hat", "Someone burns their tongue", "Someone talks about crypto or stocks", "Someone complains about prices", "Someone gossips", "Someone interrupts a story", "Someone corrects a story", "Someone asks “whose cup is this?”", "Someone holds their phone too close", "Someone zooms in on a photo", "Someone scrolls at the table", "Someone says “we should do this more”", "Group photo gets retaken", "Two people fight over dishes", "Goodbye takes 10+ minutes", "A photo has a finger in it", "All the parents in one room", "All the kids in one room", "Three people talk at once"];
 const RARE=["Someone falls asleep", "Someone drops food", "Someone dances", "Someone breaks something", "Someone video calls family", "Someone gets called the wrong name", "Someone snorts laughing", "Someone hides from chores", "Someone wins an argument", "Someone admits they were wrong", "Someone cries laughing", "Someone does an impression", "Someone re-gifts a present", "Someone trips on something", "Someone walks into a door", "Someone wears the same outfit", "Someone gets food on their shirt", "Someone says a Gen Z word right", "Someone does a TikTok dance", "Someone plays an instrument", "Someone does a magic trick", "Someone starts a card game", "Someone forgets why they came in", "Someone locks themselves out", "Someone double dips", "Someone leaves, then comes back", "Someone gives a toast", "Someone sings a whole carol", "Someone sits on something", "Someone sets off an alarm", "Someone tells an embarrassing story", "Someone spoils a show or movie", "Someone asks what “rizz” means", "Someone wears sunglasses inside", "Someone sends a text to the wrong chat", "Same story told twice", "Phone rings on full volume", "A baby photo comes out", "The whole room goes silent", "The lights go out", "Two people say it in unison", "A dish gets fully finished"];
+// Browsers can hold an old copy for 10 minutes. When you change the game, raise this number and the one in version.txt.
+const VERSION=6;
+fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
+  const v=parseInt(t,10);
+  if(v>VERSION&&!location.search.includes("v="+v))location.replace(location.pathname+"?v="+v+location.hash);
+}).catch(()=>{});
 const KEY="party-bingo-1",app=document.getElementById("app"),shout=document.getElementById("shout"),$=i=>document.getElementById(i);
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const LINES=[];
@@ -288,13 +294,13 @@ const evidence=lines=>[...new Set(lines.flat())].filter(i=>i!==12);
 // ---- The card
 function begin(){
   const pairs=[],spare=[];
-  for(const [list,n] of [[EASY,9],[MID,8],[RARE,4]]){
+  for(const [list,n] of [[EASY,8],[MID,7],[RARE,3]]){
     const m=mix(list);
     for(let i=0;i<n;i++)pairs.push([m[i*2],m[i*2+1]]);
     spare.push(...m.slice(n*2));
   }
   dropPhotos();
-  Object.assign(s,{step:"pick",pairs:mix(pairs),picks:[],spare:mix(spare),own:["","",""],locked:false,at:0,lines:0,photos:{},notes:{}});go();tell();
+  Object.assign(s,{step:"pick",pairs:mix(pairs),picks:[],spare:mix(spare),own:Array(6).fill(""),locked:false,at:0,lines:0,photos:{},notes:{}});go();tell();
 }
 function choose(k){s.picks.push(k);if(s.picks.length===s.pairs.length)s.step="own";go()}
 function fill(){
@@ -361,13 +367,13 @@ const VIEWS={
       ...(s.locked?[]:[btn("Make my card",begin,"main")]),row(share),el("h2",{textContent:"Players"}),liveNode(),row(btn(sure?"Tap again to leave":"Leave game",again))];
   },
   pick:()=>{
-    const i=s.picks.length,q=s.pairs[i],bar=el("i");bar.style.width=i/21*100+"%";const r=row();
+    const i=s.picks.length,q=s.pairs[i],bar=el("i");bar.style.width=i/s.pairs.length*100+"%";const r=row();
     if(i)r.append(btn("Go back",()=>{s.picks.pop();go()}));
     r.append(btn("Pick the rest for me",()=>{while(s.picks.length<s.pairs.length)s.picks.push(Math.random()<.5?0:1);s.step="own";go()}));
-    return [h1("Which is more likely?"),p(`Pick one for your card. ${i+1} of 21`),el("div",{className:"bar"},bar),
+    return [h1("Which is more likely?"),p(`Pick one for your card. ${i+1} of ${s.pairs.length}`),el("div",{className:"bar"},bar),
       btn(q[0],()=>choose(0),"choice"),el("div",{className:"or",textContent:"or"}),btn(q[1],()=>choose(1),"choice"),r];
   },
-  own:()=>[h1("Write three of your own"),p("What do you know will happen tonight? Leave any blank and we'll fill it in."),
+  own:()=>[h1("Make your own squares"),p(`What do you know will happen tonight? Write up to ${s.own.length}. We'll fill in any you leave blank.`),
     ...s.own.map((v,i)=>{const n=el("input",{id:"own"+i,maxLength:36,value:v,autocomplete:"off",oninput:()=>{s.own[i]=n.value;save()}});return el("label",{},"Square "+(i+1),n)}),
     btn("Build my card",fill,"main"),row(btn("Go back",()=>{s.picks.pop();s.step="pick";go()}))],
   arrange:()=>[h1("Arrange your card"),p("Tap two squares to swap them. Put your best bets in a line."),board(),
