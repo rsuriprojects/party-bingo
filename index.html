@@ -69,6 +69,7 @@ h2{font-size:28px;margin:24px 0 8px}
 #view .row{margin:0}
 #view a{display:grid;place-content:center;flex:1 1 140px;min-height:52px;color:var(--gold);font-weight:800}
 #sheet.write{inset:0 0 auto;box-shadow:0 4px 0 var(--gold)}
+.ver{margin-top:16px;font-size:14px;opacity:.8}
 textarea{display:block;width:100%;margin-top:10px;padding:14px;border:0;border-radius:12px;font:inherit;background:#fff;color:var(--ink);resize:vertical}
 textarea:focus-visible{outline:4px solid var(--gold)}
 [hidden]{display:none!important}
@@ -100,9 +101,9 @@ const EASY=["Someone says “eat more”", "Someone goes to the bathroom", "Some
 const MID=["Someone talks politics", "Someone spills something", "Someone starts doing dishes", "Someone brings up traffic", "Someone brings up gas prices", "Someone yawns", "Someone turns up the music", "Someone says it's too cold", "Someone says it's too hot", "Someone tells a dad joke", "Someone sings along", "Someone mispronounces slang", "Someone asks who's dating", "Someone tries to go home", "Someone packs leftovers", "Someone loses their phone", "Someone shows a video", "Someone talks about their health", "Someone brags about their kid", "Someone talks about house prices", "Someone gives driving directions", "Someone takes a work call", "Someone says “kids these days”", "Someone talks about AI", "Someone asks for tech help", "Someone argues about a fact", "Someone Googles to settle a debate", "Someone changes the song", "Someone gets shushed", "Someone gives career advice", "Someone talks about retirement", "Someone mentions the gym", "Someone says “diet starts tomorrow”", "Someone turns down more food, fails", "Someone loosens their belt", "Someone wears a Santa hat", "Someone burns their tongue", "Someone talks about crypto or stocks", "Someone complains about prices", "Someone gossips", "Someone interrupts a story", "Someone corrects a story", "Someone asks “whose cup is this?”", "Someone holds their phone too close", "Someone zooms in on a photo", "Someone scrolls at the table", "Someone says “we should do this more”", "Group photo gets retaken", "Two people fight over dishes", "Goodbye takes 10+ minutes", "A photo has a finger in it", "All the parents in one room", "All the kids in one room", "Three people talk at once"];
 const RARE=["Someone falls asleep", "Someone drops food", "Someone dances", "Someone breaks something", "Someone video calls family", "Someone gets called the wrong name", "Someone snorts laughing", "Someone hides from chores", "Someone wins an argument", "Someone admits they were wrong", "Someone cries laughing", "Someone does an impression", "Someone re-gifts a present", "Someone trips on something", "Someone walks into a door", "Someone wears the same outfit", "Someone gets food on their shirt", "Someone says a Gen Z word right", "Someone does a TikTok dance", "Someone plays an instrument", "Someone does a magic trick", "Someone starts a card game", "Someone forgets why they came in", "Someone locks themselves out", "Someone double dips", "Someone leaves, then comes back", "Someone gives a toast", "Someone sings a whole carol", "Someone sits on something", "Someone sets off an alarm", "Someone tells an embarrassing story", "Someone spoils a show or movie", "Someone asks what “rizz” means", "Someone wears sunglasses inside", "Someone sends a text to the wrong chat", "Same story told twice", "Phone rings on full volume", "A baby photo comes out", "The whole room goes silent", "The lights go out", "Two people say it in unison", "A dish gets fully finished"];
 // Browsers can hold an old copy for 10 minutes. When you change the game, raise this number and the one in version.txt.
-const VERSION=7;
+const VERSION=8;
 let skew=0;
-fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(r=>{
+const fresh=()=>fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(r=>{
   // Places go by time, so a phone with a wrong clock is corrected from the web server's.
   const d=Date.parse(r.headers.get("date")||"")-Date.now();if(Math.abs(d)>3000)skew=d;
   return r.ok?r.text():"";
@@ -110,6 +111,11 @@ fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(r=>{
   const v=parseInt(t,10);
   if(v>VERSION&&!location.search.includes("v="+v))location.replace(location.pathname+"?v="+v+location.hash);
 }).catch(()=>{});
+fresh();
+// Tabs left open update too: when someone comes back to the page, and every 2 minutes, unless they're typing or looking at proof.
+const idle=()=>!document.hidden&&!["INPUT","TEXTAREA"].includes(document.activeElement?.tagName)&&["sheet","view","shout"].every(i=>document.getElementById(i).hidden);
+document.addEventListener("visibilitychange",()=>{if(idle())fresh()});
+setInterval(()=>{if(idle())fresh()},120000);
 const KEY="party-bingo-1",app=document.getElementById("app"),shout=document.getElementById("shout"),$=i=>document.getElementById(i);
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const LINES=[];
@@ -204,6 +210,7 @@ async function enter(typed,hosting){
     if(code===s.room){joining=false;return draw()}
     if(clean(code)!==code)return oops("No game has that code. Check it with the host.");
   }
+  else if(typed.trim())return oops("You typed a game code. Tap Join the game, or clear the code to host your own.");
   busy=true;$("oops").textContent=hosting?"Setting up your game…":"Looking for that game…";
   let got;
   for(let k=0;k<4;k++){
@@ -407,11 +414,13 @@ function again(){
 const VIEWS={
   start:()=>{
     const link=clean(location.hash.slice(1)),name=el("input",{id:"name",maxLength:16,value:s.name||"",autocomplete:"off"}),code=el("input",{id:"code",maxLength:8,value:link.length===4?link:"",autocomplete:"off",autocapitalize:"characters",spellcheck:false});
-    const out=[h1("Christmas party bingo"),p("Build your own card, then watch the party. See something on your card? Tap it. Five in a row wins, but somebody else has to have seen it too."),
+    let host;const out=[h1("Christmas party bingo"),p("Build your own card, then watch the party. See something on your card? Tap it. Five in a row wins, but somebody else has to have seen it too."),
       el("label",{},"Your first name",name),el("label",{},"Game code, if you have one",code),el("p",{id:"oops",role:"status"}),
       btn("Join the game",()=>enter(code.value,false),"main"),
-      row(btn("Host a new game",()=>enter("",true)),
+      row(host=btn("Host a new game",()=>enter(code.value,true)),
         joining?btn("Back to my card",()=>{joining=false;draw()}):btn("Play solo",()=>{if(!busy)begin()}))];
+    const only=()=>{host.hidden=!!code.value.trim()};code.oninput=only;only();
+    out.push(el("p",{className:"ver",textContent:"Version "+VERSION}));
     if(joining)out.push(p("Joining replaces the card you have now."));
     return out;
   },
